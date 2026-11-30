@@ -182,12 +182,17 @@ export interface ServicesTranslation {
     title: string;
     description: string;
     listedPartnersLabel: string;
+    /** Button for partners whose link is on facebook.com. */
     visitButton: string;
+    /** Button for partners with any other link. */
+    websiteButton: string;
     offerLabel: string;
     /** "{partner}", "{amount}" and "{code}" are replaced; the code is shown highlighted. */
     discountNote: string;
+    /** Same, for a percent discount on purchases (Partner.discount.unit "percent"). */
+    discountNotePercent: string;
     /** Label under the partner's name, keyed by Partner.kind. */
-    kinds: Record<"business" | "group", string>;
+    kinds: Record<"business" | "group" | "institution" | "gemSeller", string>;
     /** Keyed by partner id (src/lib/partnersData.ts). */
     descriptions: Record<string, string>;
   };

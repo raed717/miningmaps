@@ -67,3 +67,18 @@ node --experimental-strip-types toolbox/generate_projects_csv.mjs
 
 ### Outputs:
 - `toolbox/projects.csv` (the only copy)
+
+## 3. Refresh the live pages (`revalidate.mjs`)
+
+Run this **every time a migration that changes `projects` has been run in Neon**. The site caches each page (ISR), and a page nobody visits keeps its old copy, so the next visitor (Google, a client, a crawler) would still see the old data.
+
+```
+npm run revalidate -- bc-241 bc-007
+npm run revalidate -- migrations/036_translations_batch_11_12.sql   # reads the ids from the file
+npm run revalidate -- all                                           # every project
+```
+
+In PowerShell, npm can drop arguments; call it directly instead:
+`node --env-file-if-exists=apps/web/.env.local toolbox/revalidate.mjs <ids | file.sql | all>`
+
+It calls `POST /api/revalidate` with `REVALIDATE_SECRET` from `apps/web/.env.local` (also refreshes the home page, `/projects`, `/map` and the project sitemap in en/es/fr), then loads each project page once in all three languages so the fresh copy is already built.

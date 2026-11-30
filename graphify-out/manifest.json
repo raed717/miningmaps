@@ -245,8 +245,8 @@
     "semantic_hash": "ec7ca2b01bb3aa27421ea9e558d01f92"
   },
   "apps/web/src/lib/projectData.ts": {
-    "mtime": 1794308180.8898711,
-    "ast_hash": "75ece27857ffda3df37a6657c308096f",
+    "mtime": 1795905602.086101,
+    "ast_hash": "58c2da51335006d7ca4e160ce1aca652",
     "semantic_hash": ""
   },
   "apps/web/src/lib/servicesData.ts": {
@@ -320,8 +320,8 @@
     "semantic_hash": "5f6fe1f808d6c1f4d09dff66f9221187"
   },
   "package.json": {
-    "mtime": 1795725228.9073267,
-    "ast_hash": "a24a9eeedcbb18d05952a67db41f4a30",
+    "mtime": 1796033425.6514847,
+    "ast_hash": "b345e618a03e6fe881d1a2a2101454ed",
     "semantic_hash": ""
   },
   "packages/config/package.json": {
@@ -395,8 +395,8 @@
     "semantic_hash": "ff5ccff88485658260173dff9f0fe74b"
   },
   "CLAUDE.md": {
-    "mtime": 1795725294.7772517,
-    "ast_hash": "59b694529914063cf81d37c9ec7fb764",
+    "mtime": 1796033498.0708578,
+    "ast_hash": "7d4aef0389afcb8372f3aebd30af4734",
     "semantic_hash": ""
   },
   "DESIGN_SYSTEM.md": {

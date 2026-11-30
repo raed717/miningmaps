@@ -1,5 +1,5 @@
 {
-  "0": "class-variance-authority",
+  "0": "projectDataContext.tsx",
   "1": "project-view.tsx",
   "2": "dependencies",
   "3": "projectsRepo.ts",
@@ -92,8 +92,7 @@
   "90": "project-location-map.tsx",
   "91": "@fontsource/jetbrains-mono",
   "92": "(en)/[[...slug]]/page.tsx",
-  "93": "es/[[...slug]]/page.tsx",
-  "94": "fr/[[...slug]]/page.tsx",
+  "93": "lucide-react",
   "95": "package.json",
   "96": "devDependencies",
   "97": "@neon/env",

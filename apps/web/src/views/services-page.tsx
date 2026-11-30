@@ -11,6 +11,8 @@ import {
   Crosshair,
   ExternalLink,
   FileText,
+  Gem,
+  GraduationCap,
   Handshake,
   Mail,
   Maximize2,
@@ -22,7 +24,7 @@ import {
 } from "lucide-react";
 import { inter, mono } from "@/lib/fonts";
 import { pastClients } from "@/lib/pastClientsData";
-import { partners } from "@/lib/partnersData";
+import { partners, type Partner } from "@/lib/partnersData";
 import { useI18n } from "@/lib/i18n/context";
 import { servicesTranslations } from "@/lib/i18n/translations/services";
 import type { Locale } from "@/lib/i18n/types";
@@ -37,6 +39,14 @@ import { SERVICE_MAP_LINKS, moduleMapTypes, pickModuleMaps } from "@/lib/service
 type ServicesTab = "services" | "clients" | "partners";
 
 const pad = (n: number) => String(n).padStart(2, "0");
+
+/** Shown next to the kind label, and as the avatar when a partner has no logo. */
+const partnerKindIcons: Record<Partner["kind"], typeof Building2> = {
+  business: Building2,
+  group: Users,
+  institution: GraduationCap,
+  gemSeller: Gem,
+};
 
 const serviceIcons = [ShieldCheck, BriefcaseBusiness, Crosshair, FileText, Mountain];
 const serviceAccentColors = [
@@ -73,6 +83,18 @@ export default function ServicesPage({ locale: overrideLocale }: { locale?: Loca
       }
     }
   }, []);
+
+  // Clicking a tab also updates the address (?tab=clients / ?tab=partners, none for services) so the
+  // link can be shared or reloaded on that tab. replaceState: no extra history entry per click, and no
+  // Next navigation (which would re-request the page).
+  const selectTab = (tab: ServicesTab) => {
+    setActiveTab(tab);
+    const url = new URL(window.location.href);
+    if (tab === "services") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", tab);
+    url.hash = "";
+    window.history.replaceState(window.history.state, "", url);
+  };
 
   const serviceMetrics = useMemo(() => {
     const moduleCount = t.modules.length;
@@ -173,7 +195,7 @@ export default function ServicesPage({ locale: overrideLocale }: { locale?: Loca
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id as ServicesTab)}
+                onClick={() => selectTab(tab.id)}
                 className={`border px-4 py-3 text-xs font-bold uppercase tracking-[0.22em] transition-colors ${mono.className} ${
                   activeTab === tab.id
                     ? "border-primary bg-primary text-black"
@@ -573,11 +595,21 @@ export default function ServicesPage({ locale: overrideLocale }: { locale?: Loca
                 <ul className="flex flex-col gap-px bg-border">
                   {partners.map((partner) => {
                     const description = t.partnersSection.descriptions[partner.id];
-                    const KindIcon = partner.kind === "group" ? Users : Building2;
+                    const KindIcon = partnerKindIcons[partner.kind];
+                    const visitLabel = partner.url.includes("facebook.com")
+                      ? t.partnersSection.visitButton
+                      : t.partnersSection.websiteButton;
                     // Split the note around {code} so the code itself can be highlighted.
-                    const [beforeCode, afterCode] = t.partnersSection.discountNote
+                    const note =
+                      partner.discount?.unit === "percent"
+                        ? t.partnersSection.discountNotePercent
+                        : t.partnersSection.discountNote;
+                    const [beforeCode, afterCode] = note
                       .replace("{partner}", partner.name)
-                      .replace("{amount}", String(partner.discount?.amount ?? ""))
+                      .replace(
+                        "{amount}",
+                        partner.discount ? new Intl.NumberFormat(locale).format(partner.discount.amount) : "",
+                      )
                       .split("{code}");
 
                     return (
@@ -620,7 +652,7 @@ export default function ServicesPage({ locale: overrideLocale }: { locale?: Loca
                             rel="noopener noreferrer"
                             className={`inline-flex items-center gap-2 border border-primary px-3 py-2 text-[10px] font-bold uppercase tracking-[0.22em] text-primary transition-colors hover:bg-primary hover:text-black ${mono.className}`}
                           >
-                            {t.partnersSection.visitButton} <ArrowUpRight className="h-4 w-4" />
+                            {visitLabel} <ArrowUpRight className="h-4 w-4" />
                           </a>
                         </div>
 

@@ -1049,7 +1049,7 @@ The property is located near Stanley, British Columbia, approximately 4 km from 
           "My own claim that I own myself is highly prospective and is for sale. Attached is a PowerPoint report on it (also uploaded here)",
         type: "bullet_list",
         content: [
-          "Little Fort Polymetallic claim # 1106809 (good to Oct 15, 2026) - 362 hectares",
+          "Little Fort Polymetallic claim # 1106809 (good to March 19, 2032) - 362 hectares",
           "“Excellent VMS Potential” according to prospector who found prospect on claim (Robert Bourdon with Ministry of Mines)",
           "Surrounded by New Gold - drilled for 4 grams per ton over 3 metres previously.",
           "I found a copper-zinc anomaly on my claim from review of historical work!",
@@ -4611,7 +4611,7 @@ The Woodchopper Creek Gold Claims have a rich history and remain a significant s
   {
     id: "bc-007",
     type: "project",
-    title: "Similkameen River Gold Claim - Princeton, BC (Claim #1113180)",
+    title: "Similkameen River Gold Claims - Princeton, BC (Claims #1141103 & #1141104)",
     summary:
       "200-acre placer gold property (4 cells) situated along the historic Similkameen River just upstream of the Copper Mountain Mine near Princeton, BC. Features extensive virgin ground yielding nuggets and coarse pickers, excellent backcountry Jeep/ATV road access just kilometers from the highway, established campsites, and outstanding hunting and fishing. Asking $7,500 CAD for the entire 200 acres.",
     region: "British Columbia, Canada",
@@ -4632,7 +4632,7 @@ The Woodchopper Creek Gold Claims have a rich history and remain a significant s
     ],
     quickFacts: [
       { label: "Property Name", value: "Similkameen River Placer Gold Claim" },
-      { label: "Tenure Number", value: "Claim #1113180" },
+      { label: "Tenure Number", value: "Claims #1141103 & #1141104" },
       { label: "Location", value: "Similkameen River, near Princeton, BC" },
       { label: "Landmark", value: "Just above Copper Mountain Mine" },
       { label: "Claim Size", value: "4 Cells (approx. 200 Acres total)" },
@@ -4653,15 +4653,15 @@ The Woodchopper Creek Gold Claims have a rich history and remain a significant s
         heading: "Executive Summary",
         type: "paragraph",
         content:
-          "Available for acquisition: a 200-acre placer gold property comprising four (4) mineral cells (Claim #1113180) located on the renowned Similkameen River just above the active Copper Mountain Mine near Princeton, British Columbia. The ground offers an exceptional combination of authentic placer gold production potential with nuggets and pickers, abundant virgin gravel bars, convenient backcountry vehicle access only a few kilometers off the highway, and established campsite infrastructure in a world-class recreational corridor.",
+          "Available for acquisition: a 200-acre placer gold property comprising four (4) mineral cells (Claims #1141103 & #1141104) located on the renowned Similkameen River just above the active Copper Mountain Mine near Princeton, British Columbia. The ground offers an exceptional combination of authentic placer gold production potential with nuggets and pickers, abundant virgin gravel bars, convenient backcountry vehicle access only a few kilometers off the highway, and established campsite infrastructure in a world-class recreational corridor.",
       },
       {
         heading: "Tenure & Property Specifications",
         type: "table",
-        caption: "Similkameen River Placer Claim #1113180 — Tenure Overview",
+        caption: "Similkameen River Placer Claims #1141103 & #1141104 — Tenure Overview",
         headers: ["Parameter", "Specification"],
         rows: [
-          ["Tenure Number", "Claim #1113180"],
+          ["Tenure Number", "Claims #1141103 & #1141104"],
           ["Location", "Similkameen River, Princeton, British Columbia"],
           [
             "Relative Position",
@@ -4754,11 +4754,11 @@ The Woodchopper Creek Gold Claims have a rich history and remain a significant s
             src: "https://res.cloudinary.com/dfytfu2jq/image/upload/v1790761078/773950294_2113097152951955_1238438227905465339_n_in4xm5.jpg",
             alt: "Camping Area on Claim",
             caption:
-              "Campsite location with riverfront views on Claim #1113180.",
+              "Campsite location with riverfront views on Claims #1141103 & #1141104.",
           },
           {
             src: "https://res.cloudinary.com/dfytfu2jq/image/upload/v1790761079/772327682_1801385857686243_6087897977477144810_n_nhwtoz.jpg",
-            alt: "Claim Map & MTO Cells (Claim #1113180)",
+            alt: "Claim Map & MTO Cells (Claims #1141103 & #1141104)",
             caption:
               "Mineral Titles Online (MTO) map layout showing the 4 claim cells along the Similkameen River.",
           },
@@ -4768,7 +4768,7 @@ The Woodchopper Creek Gold Claims have a rich history and remain a significant s
         heading: "Acquisition Terms & Transfer Details",
         type: "paragraph",
         content:
-          "The asking price is $7,500 CAD for the entire 200-acre (4 cells) property (Claim #1113180). Transfer of ownership is conducted seamlessly through the British Columbia Mineral Titles Online (MTO) registry system. For purchase inquiries, claim transfer details, or site access coordinates, please contact chris@miningpropertymaps.com.",
+          "The asking price is $7,500 CAD for the entire 200-acre (4 cells) property (Claims #1141103 & #1141104). Transfer of ownership is conducted seamlessly through the British Columbia Mineral Titles Online (MTO) registry system. For purchase inquiries, claim transfer details, or site access coordinates, please contact chris@miningpropertymaps.com.",
       },
     ],
   },
