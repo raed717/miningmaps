@@ -70,7 +70,7 @@ export const servicesTranslations: Record<Locale, ServicesTranslation> = {
         "grants-land-services": "Professional land clearing and forestry services, focused on quality work and reliable service.",
         "mining-claims-for-sale": "Facebook group for mining claims for sale",
         "chris-robak": "Gem seller offering gemstones for sale.",
-        ubc: "Chris Adamson is a UBC alumnus (B.A. in Geography, 2026). We partner with UBC to provide employment opportunities to students, and one UBC student is currently on our team.",
+        ubc: "Chris Adamson is a UBC alumnus (B.A. in Geography, 2006). We partner with UBC to provide employment opportunities to students, and one UBC student is currently on our team.",
       },
     },
     operationalFlow: {
@@ -416,7 +416,7 @@ export const servicesTranslations: Record<Locale, ServicesTranslation> = {
         "grants-land-services": "Servicios profesionales de desmonte y forestales, centrados en un trabajo de calidad y un servicio confiable.",
         "mining-claims-for-sale": "Grupo de Facebook de concesiones mineras en venta",
         "chris-robak": "Vendedor de gemas con piedras preciosas a la venta.",
-        ubc: "Chris Adamson es egresado de UBC (licenciatura en Geografía, 2026). Colaboramos con UBC para ofrecer oportunidades de empleo a estudiantes, y actualmente un estudiante de UBC forma parte de nuestro equipo.",
+        ubc: "Chris Adamson es egresado de UBC (licenciatura en Geografía, 2006). Colaboramos con UBC para ofrecer oportunidades de empleo a estudiantes, y actualmente un estudiante de UBC forma parte de nuestro equipo.",
       },
     },
     operationalFlow: {
@@ -761,7 +761,7 @@ export const servicesTranslations: Record<Locale, ServicesTranslation> = {
         "grants-land-services": "Services professionnels de défrichage et de foresterie, axés sur un travail de qualité et un service fiable.",
         "mining-claims-for-sale": "Groupe Facebook de claims miniers à vendre",
         "chris-robak": "Pierres précieuses à vendre.",
-        ubc: "Chris Adamson est diplômé de l'UBC (baccalauréat en géographie, 2026). Nous collaborons avec l'UBC pour offrir des possibilités d'emploi aux étudiants, et un étudiant de l'UBC fait actuellement partie de notre équipe.",
+        ubc: "Chris Adamson est diplômé de l'UBC (baccalauréat en géographie, 2006). Nous collaborons avec l'UBC pour offrir des possibilités d'emploi aux étudiants, et un étudiant de l'UBC fait actuellement partie de notre équipe.",
       },
     },
     operationalFlow: {
