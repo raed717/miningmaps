@@ -47,6 +47,6 @@ export const partners: Partner[] = [
     url: "https://www.facebook.com/chris.robak.987007/",
     // 240px square crop of chrisRobakAvatar.png (the 726 KB original), so the 80px avatar loads fast.
     logo: "/images/partners/chris-robak-avatar.jpg",
-    discount: { code: "Adamson Geomatics", amount: 2.5, unit: "percent" },
+    discount: { code: "Adamson Geomatics", amount: 5, unit: "percent" },
   },
 ];
