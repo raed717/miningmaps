@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
 import { motion, AnimatePresence } from "motion/react";
@@ -9,6 +9,7 @@ import {
   Activity,
   Filter,
   MapPin,
+  ChevronLeft,
   ChevronRight,
   PanelLeft,
   X,
@@ -29,9 +30,10 @@ import { filterTags } from "@/lib/projectTags";
 import {
   SPECIMEN_FILTERS,
   SPECIMENS_FILTER,
-  isCategoryFilter,
+  hasOwnFilterData,
   matchesListingFilter,
 } from "@/lib/projectCategories";
+import { COMMODITY_FILTERS, commodityFilterLabel } from "@/lib/projectCommodities";
 
 // Fix for default Leaflet icon in React
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -118,18 +120,50 @@ export default function MapView() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [map, setMap] = useState<L.Map | null>(null);
 
-  const staticTags = [
-    "Gold",
-    "Silver",
-    "Copper",
-    "Platinum",
-    "Cobalt",
-    "Nickel",
-    "Uranium",
-    "Lithium",
-  ];
+  // Commodity buttons: same list as /projects, matched on projects.commodities.
+  const staticTags: readonly string[] = COMMODITY_FILTERS.map((f) => f.filter);
 
   const filterColor = getTagColor(activeFilter);
+
+  const filterLabel = (filter: string) =>
+    filter === SPECIMENS_FILTER
+      ? t.mapOverlay.specimensBtn
+      : (t.mapOverlay.specimenLabels[filter] ?? commodityFilterLabel(filter, locale));
+
+  // Tag bar: on phones it is one row that scrolls sideways (scrollbar hidden), so the edges fade
+  // with a chevron while there is more to scroll to, and the active button is kept in view.
+  const tagBarRef = useRef<HTMLDivElement>(null);
+  const [tagBarEdges, setTagBarEdges] = useState({ start: false, end: false });
+  const updateTagBarEdges = useCallback(() => {
+    const el = tagBarRef.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    const next = { start: el.scrollLeft > 4, end: el.scrollLeft < max - 4 };
+    setTagBarEdges((prev) => (prev.start === next.start && prev.end === next.end ? prev : next));
+  }, []);
+  useEffect(() => {
+    const el = tagBarRef.current;
+    if (!el) return;
+    updateTagBarEdges();
+    const observer = new ResizeObserver(updateTagBarEdges);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [updateTagBarEdges, locale]);
+  useEffect(() => {
+    const el = tagBarRef.current;
+    const button = el?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!el || !button || el.scrollWidth <= el.clientWidth) return;
+    const left = button.offsetLeft;
+    const right = left + button.offsetWidth;
+    if (left < el.scrollLeft + 32 || right > el.scrollLeft + el.clientWidth - 32) {
+      el.scrollTo({ left: left - (el.clientWidth - button.offsetWidth) / 2, behavior: "smooth" });
+    }
+  }, [activeFilter]);
+  const scrollTagBar = (direction: 1 | -1) =>
+    tagBarRef.current?.scrollBy({
+      left: direction * tagBarRef.current.clientWidth * 0.6,
+      behavior: "smooth",
+    });
 
   const selectedSite = projects.find((p) => p.id === selectedSiteId);
 
@@ -159,17 +193,16 @@ export default function MapView() {
   const matchesSale = (site: Site, sale: SaleFilter) =>
     sale === "all" || (sale === "for-sale" ? site.isForSale : !site.isForSale);
 
-  // Parents and sub-projects are filtered on their own tags/category and sale status, so a sold
-  // sub-project shows under "Sold" even when its parent is for sale. For tag filters, a
-  // sub-project without tags of its own uses its parent's (every row has its own category).
+  // Parents and sub-projects are filtered on their own category/commodities/tags and sale status,
+  // so a sold sub-project shows under "Sold" even when its parent is for sale. A sub-project with
+  // no commodities (or tags) of its own uses its parent's; see hasOwnFilterData().
   // A parent stays listed (dimmed, no marker) when only its sub-projects match.
-  const ownFilter = !activeFilter || isCategoryFilter(activeFilter);
   const filterGroups = (sale: SaleFilter) =>
     groups.flatMap(({ parent, subs }) => {
       const parentMatches = hasTag(parent) && matchesSale(parent, sale);
       const matchingSubs = subs.filter(
         (sub) =>
-          (ownFilter || filterTags(sub).length > 0 ? hasTag(sub) : hasTag(parent)) &&
+          (!activeFilter || hasOwnFilterData(sub, activeFilter) ? hasTag(sub) : hasTag(parent)) &&
           matchesSale(sub, sale),
       );
       return parentMatches || matchingSubs.length > 0
@@ -194,8 +227,10 @@ export default function MapView() {
   ];
 
   return (
+    // The header is 4rem plus its 1px bottom border; sizing to exactly the space left keeps the
+    // page from scrolling a pixel or two under the map.
     <div
-      className={`flex h-[calc(100svh-4rem)] min-h-[calc(100svh-4rem)] w-full overflow-hidden bg-background text-foreground selection:bg-primary selection:text-white ${inter.className}`}
+      className={`flex h-[calc(100svh-4rem-1px)] min-h-[calc(100svh-4rem-1px)] w-full overflow-hidden bg-background text-foreground selection:bg-primary selection:text-white ${inter.className}`}
     >
       {/* GLOBAL NOISE TEXTURE */}
       <div
@@ -294,14 +329,14 @@ export default function MapView() {
               }}
             >
               <span>
-                {t.sidebar.filterPrefix}{" "}
-                {activeFilter === SPECIMENS_FILTER ? t.mapOverlay.specimensBtn : activeFilter}
+                {t.sidebar.filterPrefix} {filterLabel(activeFilter)}
               </span>
               <button
                 type="button"
                 onClick={() => setActiveFilter(null)}
                 className="hover:opacity-80 transition-opacity p-0.5"
-                title="Clear tag filter"
+                aria-label={t.mapOverlay.clearFilters}
+                title={t.mapOverlay.clearFilters}
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -430,14 +465,50 @@ export default function MapView() {
 
       {/* Main Map Area */}
       <main className="relative min-w-0 flex-1 bg-black">
-        <button
-          type="button"
-          onClick={() => setMobileSidebarOpen(true)}
-          className="absolute left-4 top-4 z-1001 flex items-center gap-2 border border-border bg-background/90 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.22em] text-white shadow-[0_0_30px_rgba(0,0,0,0.55)] backdrop-blur md:hidden"
-        >
-          <PanelLeft className="h-4 w-4 text-primary" />
-          {t.mapOverlay.projectsBtn}
-        </button>
+        {/* Phones: the sidebar (sale status, active filter, counts) is hidden, so the "Projects"
+            button carries the visible count and a chip shows what is filtered, with a clear button. */}
+        <div className="pointer-events-none absolute inset-x-4 top-4 z-1001 flex items-center gap-2 md:hidden">
+          <button
+            type="button"
+            onClick={() => setMobileSidebarOpen(true)}
+            className={`pointer-events-auto flex shrink-0 items-center gap-2 border border-border bg-background/90 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.22em] text-white shadow-[0_0_30px_rgba(0,0,0,0.55)] backdrop-blur ${mono.className}`}
+          >
+            <PanelLeft className="h-4 w-4 text-primary" aria-hidden />
+            {t.mapOverlay.projectsBtn}
+            <span className="text-primary">[{saleCounts[saleFilter]}]</span>
+          </button>
+          {(activeFilter || saleFilter !== "all") && (
+            <div
+              className={`pointer-events-auto flex min-w-0 items-center border bg-background/90 shadow-[0_0_30px_rgba(0,0,0,0.55)] backdrop-blur ${mono.className}`}
+              style={{ borderColor: filterColor ?? (saleFilter === "sold" ? "#f59e0b" : "var(--color-secondary)") }}
+            >
+              <span
+                className="min-w-0 truncate py-2 pl-3 text-[10px] font-bold uppercase tracking-[0.16em]"
+                style={{ color: filterColor ?? (saleFilter === "sold" ? "#f59e0b" : "var(--color-secondary)") }}
+              >
+                {[
+                  activeFilter && filterLabel(activeFilter),
+                  saleFilter === "for-sale" && t.sidebar.saleStatus.forSale,
+                  saleFilter === "sold" && t.sidebar.saleStatus.sold,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveFilter(null);
+                  setSaleFilter("all");
+                }}
+                aria-label={t.mapOverlay.clearFilters}
+                title={t.mapOverlay.clearFilters}
+                className="flex shrink-0 items-center self-stretch px-2.5 text-muted-foreground transition-colors hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+        </div>
 
         {/* Zoom controls: below the "Projects" button on phones, top-left of the map from md up
             (the dossier panel takes the top-right corner). */}
@@ -584,6 +655,12 @@ export default function MapView() {
           .mining-popup .leaflet-popup-content { margin: 0; }
           .no-scrollbar::-webkit-scrollbar { display: none; }
           .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+          /* Below lg the tag bar spans the map's width: keep the attribution (the coordinates
+             disclaimer) above it instead of under it. */
+          @media (max-width: 1023.98px) {
+            .leaflet-bottom { bottom: 4.25rem; }
+            .leaflet-control-attribution { max-width: calc(100vw - 2rem); font-size: 10px; line-height: 1.3; }
+          }
         `}</style>
 
         {/* Horizontal Bottom Tag Filter Bar */}
@@ -591,7 +668,12 @@ export default function MapView() {
             wrapping to a second row rather than hiding the last buttons (its scrollbar is hidden,
             so overflow there looked like cut-off buttons). */}
         <div className="pointer-events-none absolute bottom-4 left-1/2 z-1000 flex -translate-x-1/2 justify-center w-[calc(100%-2rem)]">
-          <div className="pointer-events-auto flex max-w-full items-center gap-1.5 border border-border bg-card/90 p-2 shadow-[0_0_30px_rgba(0,0,0,0.85)] backdrop-blur-md overflow-x-auto no-scrollbar lg:flex-wrap lg:justify-center lg:overflow-visible">
+          <div className="pointer-events-auto relative flex min-w-0 max-w-full border border-border bg-card/90 shadow-[0_0_30px_rgba(0,0,0,0.85)] backdrop-blur-md">
+          <div
+            ref={tagBarRef}
+            onScroll={updateTagBarEdges}
+            className="no-scrollbar relative flex min-w-0 items-center gap-1.5 overflow-x-auto p-2 lg:flex-wrap lg:justify-center lg:overflow-visible"
+          >
             <div
               className={`flex items-center gap-1.5 px-2 text-[10px] font-bold uppercase tracking-[0.2em] text-primary shrink-0 ${mono.className}`}
             >
@@ -601,6 +683,7 @@ export default function MapView() {
             <div className="h-4 w-px bg-border shrink-0" />
             <button
               type="button"
+              aria-pressed={activeFilter === null}
               onClick={() => setActiveFilter(null)}
               className={`shrink-0 border px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] transition-all ${mono.className} ${
                 activeFilter === null
@@ -618,6 +701,7 @@ export default function MapView() {
                 <button
                   key={tag}
                   type="button"
+                  aria-pressed={isActive}
                   onClick={() => setActiveFilter(isActive ? null : tag)}
                   style={
                     isActive && tagColor
@@ -635,7 +719,7 @@ export default function MapView() {
                       : "border-border bg-background/70 text-muted-foreground hover:border-secondary hover:text-secondary"
                   }`}
                 >
-                  {tag}
+                  {commodityFilterLabel(tag, locale)}
                 </button>
               );
             })}
@@ -681,10 +765,30 @@ export default function MapView() {
                       : "border-border bg-background/70 text-muted-foreground hover:border-secondary hover:text-secondary"
                   }`}
                 >
-                  {tag}
+                  {filterLabel(tag)}
                 </button>
               );
             })}
+          </div>
+          {([
+            { side: "start", shown: tagBarEdges.start, Icon: ChevronLeft, dir: -1 },
+            { side: "end", shown: tagBarEdges.end, Icon: ChevronRight, dir: 1 },
+          ] as const).map(({ side, shown, Icon, dir }) => (
+            <button
+              key={side}
+              type="button"
+              tabIndex={-1}
+              aria-hidden
+              onClick={() => scrollTagBar(dir)}
+              className={`absolute inset-y-0 flex w-10 items-center from-card via-card/90 to-transparent text-primary transition-opacity duration-200 lg:hidden ${
+                side === "start"
+                  ? "left-0 justify-start bg-linear-to-r pl-1"
+                  : "right-0 justify-end bg-linear-to-l pr-1"
+              } ${shown ? "opacity-100" : "pointer-events-none opacity-0"}`}
+            >
+              <Icon className="h-4 w-4" />
+            </button>
+          ))}
           </div>
         </div>
 

@@ -7,6 +7,7 @@ import Header from "@/components/header";
 import NavigationProgressBar from "@/components/navigation-progress-bar";
 import Loader from "@/components/loader";
 import { Toaster } from "@/components/ui/sonner";
+import { HolidayOfferPopup } from "@/components/holiday-offer-popup";
 import { Analytics } from "@vercel/analytics/next";
 import { I18nProvider } from "@/lib/i18n/context";
 import { parseLocaleFromPath } from "@/lib/i18n/navigation";
@@ -167,6 +168,7 @@ export default function App() {
         <Analytics />
         <div className="h-full min-h-0 flex flex-col w-full max-w-full overflow-x-clip">{content}</div>
         <Toaster richColors />
+        <HolidayOfferPopup />
       </div>
     </I18nProvider>
   );

@@ -4,11 +4,14 @@ import { neon } from "@neondatabase/serverless";
 import type { Project, ProjectSection, ProjectSummary, QuickFact } from "@/lib/projectTypes";
 import type { Locale } from "@/lib/i18n/types";
 import { toProjectCategory } from "@/lib/projectCategories";
+import { toCommodityKeys } from "@/lib/projectCommodities";
 
 type ProjectRow = {
   id: string;
   type: string | null;
   category: string | null;
+  /** jsonb array (via to_jsonb), or null before migration 039. */
+  commodities: unknown[] | null;
   title: string;
   summary: string | null;
   region: string | null;
@@ -58,6 +61,7 @@ function rowToProject(row: ProjectRow): StoredProject {
     id: row.id,
     type: row.type === "subproject" ? "subproject" : "project",
     category: toProjectCategory(row.category),
+    commodities: toCommodityKeys(row.commodities),
     title: row.title,
     summary: row.summary ?? "",
     region: row.region ?? "",
@@ -167,8 +171,11 @@ const getStoredProjects = cache(async (): Promise<StoredProject[]> => {
     () => sql`
       SELECT id, type, category, title, summary, region, image, latitude, longitude, is_for_sale,
              date, author, contact_email, parent_project_id, tags, sub_project_ids,
-             quick_facts, sections, translations
-      FROM projects
+             quick_facts, sections, translations,
+             -- Read through to_jsonb so the query also works before migration 039 adds the
+             -- column (null -> no commodities), whichever of deploy and migration happens first.
+             to_jsonb(p) -> 'commodities' AS commodities
+      FROM projects p
       ORDER BY sort_order NULLS LAST, created_at, id
     `,
   )) as ProjectRow[];

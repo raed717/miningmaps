@@ -2,6 +2,7 @@
 // Independent of `type`, which only says project vs sub-project. Keep in sync with the table's
 // CHECK constraint (projects_category_check) and the dashboard's CATEGORIES list.
 import { filterTags } from "@/lib/projectTags";
+import { commodityFilterKeys, type CommodityKey } from "@/lib/projectCommodities";
 
 export const PROJECT_CATEGORIES = [
   "mineral_property", // claims, prospects, mines (hard-rock and placer)
@@ -38,7 +39,12 @@ const CATEGORY_FILTERS: Record<string, readonly ProjectCategory[]> = {
   Fossils: ["fossil"],
 };
 
-type Filterable = { category?: ProjectCategory; tags?: string[]; tagKeys?: string[] };
+type Filterable = {
+  category?: ProjectCategory;
+  commodities?: readonly CommodityKey[];
+  tags?: string[];
+  tagKeys?: string[];
+};
 
 /** True when `filter` is matched on the category rather than on tags. */
 export function isCategoryFilter(filter: string): boolean {
@@ -49,10 +55,27 @@ export function isSpecimenListing(p: Filterable): boolean {
   return !!p.category && SPECIMEN_CATEGORIES.includes(p.category);
 }
 
-/** Whether one project (not its sub-projects) matches a tag-bar filter. */
+/**
+ * Whether one project (not its sub-projects) matches a tag-bar filter:
+ * specimen filters -> category, commodity filters (Gold, Copper…) -> projects.commodities,
+ * anything else -> English tags.
+ */
 export function matchesListingFilter(p: Filterable, filter: string): boolean {
   const categories = CATEGORY_FILTERS[filter];
   if (categories) return !!p.category && categories.includes(p.category);
+  const commodities = commodityFilterKeys(filter);
+  if (commodities) return !!p.commodities?.some((c) => commodities.includes(c));
   const wanted = filter.toLowerCase();
   return filterTags(p).some((t) => t.toLowerCase() === wanted);
+}
+
+/**
+ * Whether a sub-project is judged on its own data for `filter`. Every row has a category, so
+ * category filters always use the sub-project's own; for commodity and tag filters a sub-project
+ * with none of its own (e.g. sub-002 "Lexington") inherits its parent's, as on the map before.
+ */
+export function hasOwnFilterData(sub: Filterable, filter: string): boolean {
+  if (isCategoryFilter(filter)) return true;
+  if (commodityFilterKeys(filter)) return (sub.commodities?.length ?? 0) > 0;
+  return filterTags(sub).length > 0;
 }

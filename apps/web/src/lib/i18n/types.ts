@@ -501,6 +501,10 @@ export interface MapTranslation {
     zoomOut: string;
     /** Tag-bar button matching any of Fossils, Agates, Gemstones. */
     specimensBtn: string;
+    /** Display labels for the Fossils / Agates / Gemstones filter keys. */
+    specimenLabels: Record<string, string>;
+    /** Accessible label for the phone filter chip's clear button. */
+    clearFilters: string;
   };
   dossier: {
     targetLocked: string;
@@ -546,11 +550,31 @@ export interface ProjectsPageTranslation {
     exportCsv: string;
     exportCsvTitle: string;
   };
+  /** Left filter sidebar (desktop) / filter drawer (mobile). */
+  filters: {
+    title: string;
+    search: string;
+    status: string;
+    commodities: string;
+    /** Header of the fossils / agates / gemstones section. */
+    specimens: string;
+    /** Row that selects the whole specimens group. */
+    allSpecimens: string;
+    /** Labels for the "Fossils", "Agates", "Gemstones" filters (keyed by their English value). */
+    specimenLabels: Record<string, string>;
+    reset: string;
+    /** "{count}" is replaced by the number of matching projects. */
+    showResults: string;
+    close: string;
+    open: string;
+  };
   card: {
     availableForAcquisition: string;
     sold: string;
     acquired: string;
     clientProjects: string;
+    /** Toggle under a long sub-project list; "{count}" = hidden items. */
+    moreSubProjects: string;
     readMore: string;
     showLess: string;
     share: {
@@ -668,4 +692,17 @@ export interface SampleMapsTranslation {
     text: string;
     button: string;
   };
+}
+
+/** First-visit promotional popup (components/holiday-offer-popup.tsx). */
+export interface PromoTranslation {
+  label: string;
+  title: string;
+  body: string;
+  /** Inline before the code; the code itself is not translated. */
+  codeLabel: string;
+  imageAlt: string;
+  signUp: string;
+  contact: string;
+  close: string;
 }

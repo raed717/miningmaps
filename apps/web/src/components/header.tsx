@@ -74,7 +74,9 @@ export default function Header() {
               className="h-full w-full object-contain group-hover:scale-105 transition-transform"
             />
           </div>
-          <div className="flex flex-col">
+          {/* Wordmark hidden below 360px: logo + text + language switcher + menu are ~357px, so
+              on 320px phones the header (and every page with it) overflowed sideways. */}
+          <div className="flex flex-col max-[359px]:hidden">
             <span
               className={`font-bold tracking-tighter text-white uppercase text-lg leading-none ${inter.className}`}
             >
@@ -196,9 +198,9 @@ export default function Header() {
 
       <div
         id="mobile-navigation"
-        className={`md:hidden overflow-hidden border-t border-border bg-background/98 transition-all duration-200 ease-out ${
+        className={`md:hidden overflow-hidden border-border bg-background/98 transition-all duration-200 ease-out ${
           mobileMenuOpen
-            ? "max-h-[32rem] opacity-100 visible"
+            ? "max-h-[32rem] border-t opacity-100 visible"
             : "max-h-0 opacity-0 invisible pointer-events-none"
         }`}
       >

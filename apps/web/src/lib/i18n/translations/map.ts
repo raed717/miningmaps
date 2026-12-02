@@ -27,6 +27,8 @@ export const mapTranslations: Record<Locale, MapTranslation> = {
       zoomIn: "Zoom in",
       zoomOut: "Zoom out",
       specimensBtn: "Fossils, agates & gems",
+      specimenLabels: { Fossils: "Fossils", Agates: "Agates", Gemstones: "Gemstones" },
+      clearFilters: "Clear filters",
     },
     dossier: {
       targetLocked: "TARGET LOCKED",
@@ -62,6 +64,8 @@ export const mapTranslations: Record<Locale, MapTranslation> = {
       zoomIn: "Acercar",
       zoomOut: "Alejar",
       specimensBtn: "Fósiles, ágatas y gemas",
+      specimenLabels: { Fossils: "Fósiles", Agates: "Ágatas", Gemstones: "Gemas" },
+      clearFilters: "Quitar filtros",
     },
     dossier: {
       targetLocked: "OBJETIVO BLOQUEADO",
@@ -97,6 +101,8 @@ export const mapTranslations: Record<Locale, MapTranslation> = {
       zoomIn: "Zoom avant",
       zoomOut: "Zoom arrière",
       specimensBtn: "Fossiles, agates & gemmes",
+      specimenLabels: { Fossils: "Fossiles", Agates: "Agates", Gemstones: "Gemmes" },
+      clearFilters: "Effacer les filtres",
     },
     dossier: {
       targetLocked: "CIBLE VERROUILLÉE",

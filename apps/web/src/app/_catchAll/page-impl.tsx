@@ -12,6 +12,7 @@ import { homeTranslations } from "@/lib/i18n/translations/home";
 import { mapTranslations } from "@/lib/i18n/translations/map";
 import { sampleMapsTranslations } from "@/lib/i18n/translations/sampleMaps";
 import { getSampleMaps } from "@/lib/sampleMapsRepo";
+import { commodityLabel } from "@/lib/projectCommodities";
 import { projectsTranslations } from "@/lib/i18n/translations/projects";
 import ClientPage from "./client";
 
@@ -593,7 +594,8 @@ export async function generateMetadata({
     const project = await getProject(targetId, locale);
     if (project) {
       const location = project.region;
-      const tags = project.tags?.join(", ") ?? "";
+      // Real commodities (projects.commodities), not every tag.
+      const commodities = (project.commodities ?? []).map((c) => commodityLabel(c, "en")).join(", ");
       const ogImageUrl = project.image
         ? project.image.startsWith("http")
           ? project.image
@@ -602,7 +604,7 @@ export async function generateMetadata({
       const metaTitle = `${project.title} — ${location} | ${siteName}`;
       const metaDescription =
         project.summary ||
-        `${project.title} in ${location}. ${tags ? `Commodities: ${tags}.` : ""}`;
+        `${project.title} in ${location}. ${commodities ? `Commodities: ${commodities}.` : ""}`;
 
       return {
         title: metaTitle,

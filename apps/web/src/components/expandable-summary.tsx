@@ -10,13 +10,25 @@ type Props = {
   readMore: string;
   showLess: string;
   className?: string;
+  /** Clamp when collapsed (a literal Tailwind class so it gets generated). */
+  clampClassName?: string;
+  /** Spacing around the block. */
+  wrapperClassName?: string;
 };
 
 /**
  * Clamps a card summary to 4 lines and shows a "Read more" toggle only when the text actually overflows.
  * The toggle sits above the card's full-size link (z-20) and doesn't trigger navigation.
  */
-export function ExpandableSummary({ children, text, readMore, showLess, className = "" }: Props) {
+export function ExpandableSummary({
+  children,
+  text,
+  readMore,
+  showLess,
+  className = "",
+  clampClassName = "line-clamp-4",
+  wrapperClassName = "mb-6",
+}: Props) {
   const ref = useRef<HTMLParagraphElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [overflows, setOverflows] = useState(false);
@@ -35,8 +47,8 @@ export function ExpandableSummary({ children, text, readMore, showLess, classNam
   }, [text, expanded]);
 
   return (
-    <div className="mb-6">
-      <p ref={ref} className={`${className} ${expanded ? "" : "line-clamp-4"}`}>
+    <div className={wrapperClassName}>
+      <p ref={ref} className={`${className} ${expanded ? "" : clampClassName}`}>
         {children}
       </p>
       {(overflows || expanded) && (
@@ -48,7 +60,7 @@ export function ExpandableSummary({ children, text, readMore, showLess, classNam
             e.stopPropagation();
             setExpanded((v) => !v);
           }}
-          className="relative z-20 mt-2 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-primary transition-colors hover:text-white"
+          className="relative z-20 mt-1.5 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-primary transition-colors hover:text-white"
         >
           {expanded ? showLess : readMore}
           <ChevronDown className={`h-3 w-3 transition-transform ${expanded ? "rotate-180" : ""}`} />

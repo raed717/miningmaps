@@ -96,6 +96,8 @@ export interface Project {
   type?: "project" | "subproject";
   /** What the listing is (projects.category); set by the server. See src/lib/projectCategories.ts. */
   category?: import("@/lib/projectCategories").ProjectCategory;
+  /** Commodity keys, primary first (projects.commodities); set by the server. See src/lib/projectCommodities.ts. */
+  commodities?: import("@/lib/projectCommodities").CommodityKey[];
   title: string;
   summary: string;
   region: string;
