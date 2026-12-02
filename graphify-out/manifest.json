@@ -60,8 +60,8 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/map/map-view.tsx": {
-    "mtime": 1795715169.2391956,
-    "ast_hash": "a50b1aaa8058e13640c3d60945b7e350",
+    "mtime": 1796210456.8556285,
+    "ast_hash": "53db6bb763d7c53e944cee4afc0829c9",
     "semantic_hash": ""
   },
   "apps/web/src/app/projects/[id]/project-view.tsx": {
@@ -245,8 +245,8 @@
     "semantic_hash": "ec7ca2b01bb3aa27421ea9e558d01f92"
   },
   "apps/web/src/lib/projectData.ts": {
-    "mtime": 1795905602.086101,
-    "ast_hash": "58c2da51335006d7ca4e160ce1aca652",
+    "mtime": 1796210422.1886456,
+    "ast_hash": "b98c357fc0f8a81417c044ffd33a8804",
     "semantic_hash": ""
   },
   "apps/web/src/lib/servicesData.ts": {
@@ -300,17 +300,17 @@
     "semantic_hash": "c3f6327077214d9fb4220b1f60099327"
   },
   "apps/web/src/views/projects-page.tsx": {
-    "mtime": 1794411764.2605107,
-    "ast_hash": "188b72bab51970b6ce7dc972989cf1ae",
+    "mtime": 1796210436.7974675,
+    "ast_hash": "8bc6785e6a4a9e00a5444c36731b08f5",
     "semantic_hash": ""
   },
   "apps/web/src/views/services-page.tsx": {
-    "mtime": 1795702936.8165927,
-    "ast_hash": "dad90ca0e2955c4bfbc10f53a041b2cb",
+    "mtime": 1796035115.197288,
+    "ast_hash": "2773351865e95055392253d0766d738d",
     "semantic_hash": ""
   },
   "apps/web/tsconfig.json": {
-    "mtime": 1795724435.8139977,
+    "mtime": 1796033971.3512988,
     "ast_hash": "319f003e66d510ed28a680c9c3f154fd",
     "semantic_hash": ""
   },
@@ -395,8 +395,8 @@
     "semantic_hash": "ff5ccff88485658260173dff9f0fe74b"
   },
   "CLAUDE.md": {
-    "mtime": 1796033498.0708578,
-    "ast_hash": "7d4aef0389afcb8372f3aebd30af4734",
+    "mtime": 1796210516.54556,
+    "ast_hash": "586751ab80964c562beed0e85d1dd4ee",
     "semantic_hash": ""
   },
   "DESIGN_SYSTEM.md": {
@@ -1365,8 +1365,8 @@
     "semantic_hash": ""
   },
   "apps/web/src/lib/projectsRepo.ts": {
-    "mtime": 1795598455.0597515,
-    "ast_hash": "d3a1719d137ab67510a90f0fcc7873d1",
+    "mtime": 1796210422.6797872,
+    "ast_hash": "992e5f24efc3e19ecea3b48c1f9fe141",
     "semantic_hash": ""
   },
   "apps/web/src/views/community-page.tsx": {
@@ -1435,13 +1435,13 @@
     "semantic_hash": ""
   },
   "apps/web/src/lib/i18n/translations/services.ts": {
-    "mtime": 1795703001.2244997,
-    "ast_hash": "f79a667329aaf0cef1d88b7d1f89f00c",
+    "mtime": 1796051404.3437424,
+    "ast_hash": "1242d6e15bd4a4b7671520d6ca4057f1",
     "semantic_hash": ""
   },
   "apps/web/src/lib/i18n/types.ts": {
-    "mtime": 1795715110.476133,
-    "ast_hash": "fa6447b6a5681aaa3888d0452d706a44",
+    "mtime": 1796035100.2640152,
+    "ast_hash": "3ec3307d2892ec7ef6eb3afa2cbf9f57",
     "semantic_hash": ""
   },
   "apps/web/src/lib/projectTags.ts": {
@@ -1510,8 +1510,8 @@
     "semantic_hash": ""
   },
   "apps/web/src/lib/partnersData.ts": {
-    "mtime": 1795702870.3212688,
-    "ast_hash": "32f00db137eb85a3c8b17268814c1aba",
+    "mtime": 1796112081.052253,
+    "ast_hash": "0acfe69ea514430359cc31784bd2a68a",
     "semantic_hash": ""
   },
   "apps/web/public/images/partners/GrantsLandServices.png": {
@@ -1587,6 +1587,16 @@
   "apps/web/src/app/fr/not-found.tsx": {
     "mtime": 1795723793.0956762,
     "ast_hash": "ad9128cde98274e4bd7dc87de1ff45a1",
+    "semantic_hash": ""
+  },
+  "apps/web/src/lib/projectCategories.ts": {
+    "mtime": 1796210456.532262,
+    "ast_hash": "ccaac79330622ec0d4f0d6bc7425f68c",
+    "semantic_hash": ""
+  },
+  "apps/web/public/images/partners/chris-robak-avatar.jpg": {
+    "mtime": 1796035198.453,
+    "ast_hash": "8ad7f95f3e49acf0b8b6c65dfcb2350c",
     "semantic_hash": ""
   }
 }

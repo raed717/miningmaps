@@ -216,6 +216,9 @@ console.log(`✔ Appended ${ids.join(", ")} to ${DATA_FILE} (${verified.count} p
 const upserts = NewProjects.map((p) => {
   const id = escapeSql(p.id);
   const type = escapeSql(p.type || "project");
+  // projects.category (migration 037): mineral_property | gemstone | mineral_specimen | fossil |
+  // real_estate | map_portfolio. The table's CHECK constraint rejects anything else.
+  const category = escapeSql(p.category || "mineral_property");
   const title = escapeSql(p.title);
   const summary = escapeSql(p.summary || null);
   const region = escapeSql(p.region || null);
@@ -235,13 +238,13 @@ const upserts = NewProjects.map((p) => {
   // New rows go to the end of the display order; re-running keeps an existing row's sort_order.
   return `-- ${p.title}
 INSERT INTO projects (
-    id, type, title, summary, region, image,
+    id, type, category, title, summary, region, image,
     latitude, longitude, is_for_sale, date,
     author, contact_email, parent_project_id,
     tags, sub_project_ids, quick_facts, sections,
     sort_order
 ) VALUES (
-    ${id}, ${type}, ${title}, ${summary}, ${region}, ${image},
+    ${id}, ${type}, ${category}, ${title}, ${summary}, ${region}, ${image},
     ${lat}, ${lng}, ${isForSale}, ${date},
     ${author}, ${contactEmail}, ${parentProjectId},
     ${tags}, ${subProjectIds}, ${quickFacts}, ${sections},
@@ -249,6 +252,7 @@ INSERT INTO projects (
 )
 ON CONFLICT (id) DO UPDATE SET
     type = EXCLUDED.type,
+    category = EXCLUDED.category,
     title = EXCLUDED.title,
     summary = EXCLUDED.summary,
     region = EXCLUDED.region,

@@ -1,16 +1,16 @@
-# Graph Report - miningmaps  (2026-11-30)
+# Graph Report - miningmaps  (2026-12-02)
 
 ## Corpus Check
-- 152 files · ~10,826,732 words
+- 153 files · ~10,828,094 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 981 nodes · 1604 edges · 136 communities (60 shown, 76 thin omitted)
+- 992 nodes · 1634 edges · 134 communities (58 shown, 76 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 29 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `94144f8c`
+- Built from commit: `7216039e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -18,12 +18,12 @@
 - projectDataContext.tsx
 - project-view.tsx
 - dependencies
-- projectsRepo.ts
+- revalidate/route.ts
 - devDependencies
 - compilerOptions
 - compilerOptions
 - components.json
-- env
+- tasks
 - useI18n
 - env/package.json
 - scripts
@@ -84,7 +84,7 @@
 - @tanstack/react-form
 - tw-animate-css
 - @types/leaflet
-- sample-maps-page.tsx
+- services-page.tsx
 - Adamson Geomatics Banner Logo Variant 1
 - Adamson Geomatics Minimal Logo Variant 1
 - Real Estate Institute of British Columbia Logo
@@ -92,9 +92,9 @@
 - root-shell.tsx
 - embla-carousel-react
 - @neondatabase/auth
-- types.ts
+- env
 - page-impl.tsx
-- sampleMapsRepo.ts
+- build
 - postData.ts
 - servicesData.ts
 - zod
@@ -103,10 +103,8 @@
 - react-medium-image-zoom
 - @vercel/speed-insights
 - vercel.json
-- about-page.tsx
 - project-location-map.tsx
 - @fontsource/jetbrains-mono
-- (en)/[[...slug]]/page.tsx
 - lucide-react
 - package.json
 - devDependencies
@@ -163,10 +161,10 @@
   DESIGN_SYSTEM.md → CLAUDE.md
 - `AboutPage()` --calls--> `useI18n()`  [EXTRACTED]
   apps/web/src/views/about-page.tsx → apps/web/src/lib/i18n/context.tsx
-- `ContactPage()` --calls--> `useI18n()`  [EXTRACTED]
-  apps/web/src/views/contact-page.tsx → apps/web/src/lib/i18n/context.tsx
 - `Adamson Geomatics Banner Logo` --semantically_similar_to--> `Adamson Geomatics Banner Logo Variant 1`  [INFERRED] [semantically similar]
   apps/web/public/images/general/bannerlogo.png → apps/web/public/images/general/bannerlogo1.png
+- `Esri UC 2025 Plenary Certificate - Golden Triangle Geology Map` --semantically_similar_to--> `Esri UC 2025 Plenary Certificate - Little Fort Polymetallic Property Map`  [INFERRED] [semantically similar]
+  apps/web/public/images/general/certifications/jd uc25 plenary submission certificates 73_page-0001.jpg → apps/web/public/images/general/certifications/jd uc25 plenary submission certificates 74_page-0001.jpg
 
 ## Import Cycles
 - None detected.
@@ -175,23 +173,23 @@
 - **Barkerville Gold Camp Placer-Lode System** — apps_web_public_images_projects_barkerville_geologicsummaryofbarkervilleclaims_mosquito_creek_claim, apps_web_public_images_projects_barkerville_geologicsummaryofbarkervilleclaims_lowhee_cow_mountain_claim, apps_web_public_images_projects_barkerville_geologicsummaryofbarkervilleclaims_ballarat_claim [EXTRACTED 1.00]
 - **Northumberland Deposit Geological and Staking Framework** — apps_web_public_images_projects_nevada_northumberland_staking_report_2_northumberland_staking_report, apps_web_public_images_projects_nevada_northumberland_staking_report_2_northumberland_staking_rationale, apps_web_public_images_projects_nevada_northumberland_geology_summaryfinal_newmont_northumberland_memo, apps_web_public_images_projects_nevada_northumberland_geology_summaryfinal_northumberland_deposits [EXTRACTED 1.00]
 
-## Communities (136 total, 76 thin omitted)
+## Communities (134 total, 76 thin omitted)
 
 ### Community 0 - "projectDataContext.tsx"
 Cohesion: 0.11
-Nodes (18): ClientPage(), metadata, KuulaFrame, LinkPreview, Project, projects, ProjectSection, QuickFact (+10 more)
+Nodes (20): ClientPage(), metadata, ProjectImageGalleryProps, GalleryType, KuulaFrame, LinkPreview, Project, projects (+12 more)
 
 ### Community 1 - "project-view.tsx"
-Cohesion: 0.10
-Nodes (33): react, DATE_LOCALES, PdfPreview, ProjectLocationMap, GalleryImage, ProjectImageGallery(), ProjectImageGalleryProps, Button() (+25 more)
+Cohesion: 0.11
+Nodes (31): react, DATE_LOCALES, PdfPreview, ProjectLocationMap, GalleryImage, ProjectImageGallery(), Button(), buttonVariants (+23 more)
 
 ### Community 2 - "dependencies"
 Cohesion: 0.12
 Nodes (17): @neon/config, dependencies, @miningmaps/env, @neon/config, @react-email/render, react-intersection-observer, react-is, resend (+9 more)
 
-### Community 3 - "projectsRepo.ts"
-Cohesion: 0.18
-Nodes (14): GET(), revalidate, getProjectSitemapEntries(), getSql(), isPlainObject(), localizeProject(), optionalList(), overlay() (+6 more)
+### Community 3 - "revalidate/route.ts"
+Cohesion: 0.25
+Nodes (8): isAuthorized(), LOCALE_PREFIXES, POST(), schema, dist/**, .next/**, !.next/cache/**, outputs
 
 ### Community 4 - "devDependencies"
 Cohesion: 0.07
@@ -209,13 +207,13 @@ Nodes (21): compilerOptions, allowSyntheticDefaultImports, esModuleInterop, forc
 Cohesion: 0.10
 Nodes (20): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent (+12 more)
 
-### Community 8 - "env"
-Cohesion: 0.08
-Nodes (25): ^build, ^check-types, DATABASE_URL, .env*, ^lint, NEXT_PUBLIC_NEON_AUTH_URL, RESEND_API_KEY, RESEND_FROM_EMAIL (+17 more)
+### Community 8 - "tasks"
+Cohesion: 0.15
+Nodes (12): ^check-types, ^lint, dependsOn, cache, persistent, dependsOn, $schema, tasks (+4 more)
 
 ### Community 9 - "useI18n"
-Cohesion: 0.07
-Nodes (54): ProjectDetails(), Footer(), AccomplishmentsSection(), icons, certifications, CertificationsSection(), CinematicHero(), DemoPreviewSection() (+46 more)
+Cohesion: 0.09
+Nodes (42): ProjectDetails(), ContactForm(), Footer(), AccomplishmentsSection(), icons, certifications, CertificationsSection(), CinematicHero() (+34 more)
 
 ### Community 10 - "env/package.json"
 Cohesion: 0.11
@@ -238,8 +236,8 @@ Cohesion: 0.22
 Nodes (8): mcp, playwright, command, enabled, type, $schema, npx, @playwright/mcp@latest
 
 ### Community 16 - "projects-page.tsx"
-Cohesion: 0.08
-Nodes (32): activityData, createCustomIcon(), Dashboard(), resourceData, createCustomIcon(), getTagColor(), MapView(), SaleFilter (+24 more)
+Cohesion: 0.06
+Nodes (47): activityData, createCustomIcon(), Dashboard(), resourceData, createCustomIcon(), getTagColor(), MapView(), SaleFilter (+39 more)
 
 ### Community 18 - "profile/route.ts"
 Cohesion: 0.13
@@ -338,28 +336,28 @@ Cohesion: 0.30
 Nodes (9): ProjectDetailModal(), ProjectDetailModalProps, commodityCategories, getCommodityCategory(), OtherProject, otherProjects, OtherProjectsPage(), priorityLevels (+1 more)
 
 ### Community 55 - "App.tsx"
-Cohesion: 0.07
-Nodes (37): AboutPage, AccountPage, App(), AuthPage, CommunityPage, ContactPage, DashboardView, decodeSegment() (+29 more)
+Cohesion: 0.05
+Nodes (48): AboutPage, AccountPage, App(), AuthPage, CommunityPage, ContactPage, DashboardView, decodeSegment() (+40 more)
 
-### Community 69 - "sample-maps-page.tsx"
-Cohesion: 0.08
-Nodes (38): ExpandableSummary(), Props, FullscreenImageViewer(), FullscreenImageViewerProps, ImageViewerTrigger(), ImageViewerTriggerProps, pad(), pickShowcase() (+30 more)
+### Community 69 - "services-page.tsx"
+Cohesion: 0.07
+Nodes (46): FullscreenImageViewer(), FullscreenImageViewerProps, ImageViewerTrigger(), ImageViewerTriggerProps, pad(), pickShowcase(), SampleMapsPreviewSection(), LEGEND_FILLS (+38 more)
 
 ### Community 74 - "root-shell.tsx"
-Cohesion: 0.11
-Nodes (15): isAuthorized(), LOCALE_PREFIXES, POST(), schema, jsonLd, rootMetadata, RootShell(), metadata (+7 more)
+Cohesion: 0.20
+Nodes (7): jsonLd, rootMetadata, RootShell(), metadata, metadata, metadata, ThemeProvider()
 
-### Community 78 - "types.ts"
-Cohesion: 0.16
-Nodes (14): ContactForm(), I18nContextValue, contactTranslations, mapTranslations, projectsTranslations, ContactTranslation, Locale, LocaleConfig (+6 more)
+### Community 78 - "env"
+Cohesion: 0.29
+Nodes (7): DATABASE_URL, NEXT_PUBLIC_NEON_AUTH_URL, RESEND_API_KEY, RESEND_FROM_EMAIL, RESEND_TO_EMAIL, REVALIDATE_SECRET, env
 
 ### Community 79 - "page-impl.tsx"
-Cohesion: 0.24
-Nodes (17): buildBreadcrumbJsonLd(), CatchAllPage(), forLocale(), generateMetadata(), generateStaticParams(), getPageData(), pageLabels, pageMeta (+9 more)
+Cohesion: 0.05
+Nodes (61): buildBreadcrumbJsonLd(), CatchAllPage(), forLocale(), generateMetadata(), generateStaticParams(), getPageData(), pageLabels, pageMeta (+53 more)
 
-### Community 80 - "sampleMapsRepo.ts"
-Cohesion: 0.35
-Nodes (10): cloudinaryImage(), fileExtension(), isCloudinaryImageUrl(), isPdfUrl(), getSampleMapRows, getSampleMaps(), pick(), rowToSampleMap() (+2 more)
+### Community 80 - "build"
+Cohesion: 0.33
+Nodes (6): ^build, .env*, $TURBO_DEFAULT$, dependsOn, inputs, build
 
 ### Community 81 - "postData.ts"
 Cohesion: 0.28
@@ -368,14 +366,6 @@ Nodes (4): mockPosts, Post, PostSection, PostDetailPageProps
 ### Community 82 - "servicesData.ts"
 Cohesion: 0.33
 Nodes (5): serviceDeliverables, serviceMetrics, ServiceModule, serviceModules, ServiceSampleCase
-
-### Community 89 - "about-page.tsx"
-Cohesion: 0.29
-Nodes (6): aboutTranslations, AboutTranslation, AboutPage(), APPROACH_ICONS, CERT_IMAGES, COVERAGE_ICONS
-
-### Community 92 - "(en)/[[...slug]]/page.tsx"
-Cohesion: 0.11
-Nodes (12): generateMetadata, generateStaticParams, revalidate, route, generateMetadata, generateStaticParams, revalidate, route (+4 more)
 
 ### Community 95 - "package.json"
 Cohesion: 0.20
@@ -386,7 +376,7 @@ Cohesion: 0.22
 Nodes (9): next-sitemap, devDependencies, @miningmaps/config, next-sitemap, turbo, typescript, @miningmaps/config, turbo (+1 more)
 
 ## Knowledge Gaps
-- **444 isolated node(s):** `fs`, `path`, `filePath`, `content`, `$schema` (+439 more)
+- **446 isolated node(s):** `fs`, `path`, `filePath`, `content`, `$schema` (+441 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **76 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -400,10 +390,10 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `Carousel()` connect `project-view.tsx` to `useI18n`?**
   _High betweenness centrality (0.093) - this node is a cross-community bridge._
 - **What connects `fs`, `path`, `filePath` to the rest of the system?**
-  _444 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _446 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `projectDataContext.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.11396011396011396 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10591133004926108 - nodes in this community are weakly interconnected._
 - **Should `project-view.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.10144927536231885 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10782241014799154 - nodes in this community are weakly interconnected._
 - **Should `dependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._

@@ -3,10 +3,12 @@ import { cache } from "react";
 import { neon } from "@neondatabase/serverless";
 import type { Project, ProjectSection, ProjectSummary, QuickFact } from "@/lib/projectTypes";
 import type { Locale } from "@/lib/i18n/types";
+import { toProjectCategory } from "@/lib/projectCategories";
 
 type ProjectRow = {
   id: string;
   type: string | null;
+  category: string | null;
   title: string;
   summary: string | null;
   region: string | null;
@@ -55,6 +57,7 @@ function rowToProject(row: ProjectRow): StoredProject {
   return {
     id: row.id,
     type: row.type === "subproject" ? "subproject" : "project",
+    category: toProjectCategory(row.category),
     title: row.title,
     summary: row.summary ?? "",
     region: row.region ?? "",
@@ -162,7 +165,7 @@ const getStoredProjects = cache(async (): Promise<StoredProject[]> => {
   const sql = getSql();
   const rows = (await withRetry(
     () => sql`
-      SELECT id, type, title, summary, region, image, latitude, longitude, is_for_sale,
+      SELECT id, type, category, title, summary, region, image, latitude, longitude, is_for_sale,
              date, author, contact_email, parent_project_id, tags, sub_project_ids,
              quick_facts, sections, translations
       FROM projects

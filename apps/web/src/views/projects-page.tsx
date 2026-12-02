@@ -24,7 +24,13 @@ import { otherProjects } from "@/lib/otherProjectsData";
 import { PartnerNoticeRotator } from "@/components/partner-notice-rotator";
 import { ShareProjectButton } from "@/components/share-project-button";
 import { ExpandableSummary } from "@/components/expandable-summary";
-import { filterTags, searchableTags } from "@/lib/projectTags";
+import { searchableTags } from "@/lib/projectTags";
+import {
+  SPECIMEN_FILTERS,
+  SPECIMENS_FILTER,
+  isSpecimenListing,
+  matchesListingFilter,
+} from "@/lib/projectCategories";
 import { buildProjectsCsv, csvFileName, downloadCsv } from "@/lib/projectsCsv";
 import { useI18n } from "@/lib/i18n/context";
 import { projectsTranslations } from "@/lib/i18n/translations/projects";
@@ -58,8 +64,9 @@ function highlightMatch(text: string, query: string) {
 }
 
 const COMMODITY_TAGS = ["Gold", "Silver", "Copper", "Platinum", "Cobalt", "Nickel"];
-const SPECIMEN_TAGS = ["Fossils", "Agates", "Gemstones"];
-const FOSSILS_GEMSTONES_TYPE = "Fossils, Agates & Gemstones";
+// The specimens group and its Fossils / Gemstones buttons match on projects.category; see projectCategories.ts.
+const SPECIMEN_TAGS: readonly string[] = SPECIMEN_FILTERS;
+const FOSSILS_GEMSTONES_TYPE = SPECIMENS_FILTER;
 
 export default function ProjectsPage({ showOnlyForSale = false, locale: propLocale }: ProjectsPageProps) {
   const { locale: ctxLocale } = useI18n();
@@ -121,17 +128,12 @@ export default function ProjectsPage({ showOnlyForSale = false, locale: propLoca
   }, [projects]);
 
   const totalSpecimensCount = useMemo(() => {
-    const specimenTagSet = new Set(SPECIMEN_TAGS.map((t) => t.toLowerCase()));
     return projects.filter((project) => {
       if (project.type === "subproject") return false;
       const subs = (project.subProjectIds || [])
         .map((id) => projects.find((p) => p.id === id))
         .filter(Boolean);
-      const allTags = [
-        ...filterTags(project),
-        ...subs.flatMap((s) => (s ? filterTags(s) : [])),
-      ].map((t) => t.toLowerCase());
-      return allTags.some((t) => specimenTagSet.has(t));
+      return [project, ...subs].some((p) => p && isSpecimenListing(p));
     }).length;
   }, [projects]);
 
@@ -158,24 +160,9 @@ export default function ProjectsPage({ showOnlyForSale = false, locale: propLoca
           searchableTags(sub!).some((t) => t.toLowerCase().includes(query))
       );
 
-    let matchesFilter = true;
-    if (activeFilter) {
-      if (activeFilter === FOSSILS_GEMSTONES_TYPE) {
-        const specimenTagSet = new Set(SPECIMEN_TAGS.map((t) => t.toLowerCase()));
-        const allTags = [
-          ...filterTags(project),
-          ...subs.flatMap((s) => (s ? filterTags(s) : [])),
-        ].map((t) => t.toLowerCase());
-        matchesFilter = allTags.some((t) => specimenTagSet.has(t));
-      } else {
-        const filterLower = activeFilter.toLowerCase();
-        const allTags = [
-          ...filterTags(project),
-          ...subs.flatMap((s) => (s ? filterTags(s) : [])),
-        ].map((t) => t.toLowerCase());
-        matchesFilter = allTags.includes(filterLower);
-      }
-    }
+    // A parent matches when it or one of its sub-projects does.
+    const matchesFilter =
+      !activeFilter || [project, ...subs].some((p) => p && matchesListingFilter(p, activeFilter));
 
     const matchesSaleState =
       showOnlyForSale || saleFilter === "for-sale"

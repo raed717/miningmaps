@@ -94,6 +94,8 @@ export type QuickFact = {
 export interface Project {
   id: string;
   type?: "project" | "subproject";
+  /** What the listing is (projects.category); set by the server. See src/lib/projectCategories.ts. */
+  category?: import("@/lib/projectCategories").ProjectCategory;
   title: string;
   summary: string;
   region: string;

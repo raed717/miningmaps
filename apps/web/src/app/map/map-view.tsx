@@ -26,6 +26,12 @@ import { useI18n } from "@/lib/i18n/context";
 import { mapTranslations } from "@/lib/i18n/translations/map";
 import { getLocalizedPath } from "@/lib/i18n/navigation";
 import { filterTags } from "@/lib/projectTags";
+import {
+  SPECIMEN_FILTERS,
+  SPECIMENS_FILTER,
+  isCategoryFilter,
+  matchesListingFilter,
+} from "@/lib/projectCategories";
 
 // Fix for default Leaflet icon in React
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -97,9 +103,9 @@ const getTagColor = (filter: string | null): string | null => {
 
 type SaleFilter = "all" | "for-sale" | "sold";
 
-// Same specimen group as the projects page: one button matching any of these tags, plus one per tag.
-const SPECIMEN_TAGS = ["Fossils", "Agates", "Gemstones"];
-const SPECIMENS_FILTER = "Fossils, Agates & Gemstones";
+// Same specimen group as the projects page: one button for every gem / fossil / specimen listing,
+// plus one per kind. Matched on projects.category, see projectCategories.ts.
+const SPECIMEN_TAGS: readonly string[] = SPECIMEN_FILTERS;
 
 export default function MapView() {
   const { locale } = useI18n();
@@ -149,27 +155,21 @@ export default function MapView() {
         .filter((sub): sub is Site => Boolean(sub)),
     }));
 
-  const wantedTags = activeFilter
-    ? (activeFilter === SPECIMENS_FILTER ? SPECIMEN_TAGS : [activeFilter]).map((tag) =>
-        tag.toLowerCase(),
-      )
-    : null;
-  const hasTag = (site: Site) =>
-    !wantedTags ||
-    filterTags(site).some((tag) => wantedTags.includes(tag.toLowerCase()));
+  const hasTag = (site: Site) => !activeFilter || matchesListingFilter(site, activeFilter);
   const matchesSale = (site: Site, sale: SaleFilter) =>
     sale === "all" || (sale === "for-sale" ? site.isForSale : !site.isForSale);
 
-  // Parents and sub-projects are filtered on their own tags and sale status, so a sold
-  // sub-project shows under "Sold" even when its parent is for sale. A sub-project without
-  // tags of its own uses its parent's. A parent stays listed (dimmed, no marker) when only
-  // its sub-projects match.
+  // Parents and sub-projects are filtered on their own tags/category and sale status, so a sold
+  // sub-project shows under "Sold" even when its parent is for sale. For tag filters, a
+  // sub-project without tags of its own uses its parent's (every row has its own category).
+  // A parent stays listed (dimmed, no marker) when only its sub-projects match.
+  const ownFilter = !activeFilter || isCategoryFilter(activeFilter);
   const filterGroups = (sale: SaleFilter) =>
     groups.flatMap(({ parent, subs }) => {
       const parentMatches = hasTag(parent) && matchesSale(parent, sale);
       const matchingSubs = subs.filter(
         (sub) =>
-          (filterTags(sub).length > 0 ? hasTag(sub) : hasTag(parent)) &&
+          (ownFilter || filterTags(sub).length > 0 ? hasTag(sub) : hasTag(parent)) &&
           matchesSale(sub, sale),
       );
       return parentMatches || matchingSubs.length > 0
@@ -587,8 +587,11 @@ export default function MapView() {
         `}</style>
 
         {/* Horizontal Bottom Tag Filter Bar */}
-        <div className="pointer-events-none absolute bottom-4 left-1/2 z-1000 flex -translate-x-1/2 justify-center w-[calc(100%-2rem)] max-w-6xl">
-          <div className="pointer-events-auto flex items-center gap-1.5 border border-border bg-card/90 p-2 shadow-[0_0_30px_rgba(0,0,0,0.85)] backdrop-blur-md overflow-x-auto no-scrollbar w-full">
+        {/* Tag bar. Phones: one row that scrolls sideways. From lg up: as wide as the map allows,
+            wrapping to a second row rather than hiding the last buttons (its scrollbar is hidden,
+            so overflow there looked like cut-off buttons). */}
+        <div className="pointer-events-none absolute bottom-4 left-1/2 z-1000 flex -translate-x-1/2 justify-center w-[calc(100%-2rem)]">
+          <div className="pointer-events-auto flex max-w-full items-center gap-1.5 border border-border bg-card/90 p-2 shadow-[0_0_30px_rgba(0,0,0,0.85)] backdrop-blur-md overflow-x-auto no-scrollbar lg:flex-wrap lg:justify-center lg:overflow-visible">
             <div
               className={`flex items-center gap-1.5 px-2 text-[10px] font-bold uppercase tracking-[0.2em] text-primary shrink-0 ${mono.className}`}
             >
