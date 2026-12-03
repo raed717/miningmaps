@@ -20,7 +20,7 @@ import { PartnerNoticeRotator } from "@/components/partner-notice-rotator";
 import { ShareProjectButton } from "@/components/share-project-button";
 import { ExpandableSummary } from "@/components/expandable-summary";
 import { CardSubProjectList } from "@/components/card-sub-project-list";
-import { searchableTags } from "@/lib/projectTags";
+import { displayTags, searchableTags } from "@/lib/projectTags";
 import { SPECIMEN_FILTERS, SPECIMENS_FILTER, matchesListingFilter } from "@/lib/projectCategories";
 import { COMMODITIES, COMMODITY_FILTERS, commodityFilterLabel, commodityLabel } from "@/lib/projectCommodities";
 import {
@@ -134,7 +134,7 @@ export default function ProjectsPage({ showOnlyForSale = false, locale: propLoca
         p.title.toLowerCase().includes(query) ||
         p.summary.toLowerCase().includes(query) ||
         p.region.toLowerCase().includes(query) ||
-        searchableTags(p).some((tag) => tag.toLowerCase().includes(query)),
+        searchableTags(p, locale).some((tag) => tag.toLowerCase().includes(query)),
     );
   const matchesFilter = ({ project, subs }: Entry, filter: string | null) =>
     !filter || [project, ...subs].some((p) => matchesListingFilter(p, filter));
@@ -574,7 +574,7 @@ export default function ProjectsPage({ showOnlyForSale = false, locale: propLoca
 
                           <div className="mt-auto hidden items-center justify-between gap-2 border-t border-accent pt-3 sm:flex">
                             <div className="flex min-w-0 gap-1.5">
-                              {project.tags?.slice(0, 2).map((tag) => (
+                              {displayTags(project, locale).slice(0, 2).map((tag) => (
                                 <span
                                   key={tag}
                                   className={`max-w-[7rem] truncate border border-border px-1.5 py-0.5 text-[8px] uppercase tracking-widest text-[#666] ${mono.className}`}
@@ -582,11 +582,11 @@ export default function ProjectsPage({ showOnlyForSale = false, locale: propLoca
                                   {tag}
                                 </span>
                               ))}
-                              {(project.tags?.length || 0) > 2 && (
+                              {displayTags(project, locale).length > 2 && (
                                 <span
                                   className={`shrink-0 border border-border px-1.5 py-0.5 text-[8px] uppercase tracking-widest text-[#666] ${mono.className}`}
                                 >
-                                  +{(project.tags?.length || 0) - 2}
+                                  +{displayTags(project, locale).length - 2}
                                 </span>
                               )}
                             </div>

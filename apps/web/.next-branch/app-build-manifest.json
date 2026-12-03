@@ -1,0 +1,52 @@
+{
+  "pages": {
+    "/(en)/layout": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/css/app/(en)/layout.css",
+      "static/chunks/app/(en)/layout.js"
+    ],
+    "/(en)/not-found": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/(en)/not-found.js"
+    ],
+    "/(en)/[[...slug]]/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/(en)/[[...slug]]/page.js"
+    ],
+    "/fr/layout": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/css/app/fr/layout.css",
+      "static/chunks/app/fr/layout.js"
+    ],
+    "/fr/not-found": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/fr/not-found.js"
+    ],
+    "/fr/[[...slug]]/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/fr/[[...slug]]/page.js"
+    ],
+    "/es/layout": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/css/app/es/layout.css",
+      "static/chunks/app/es/layout.js"
+    ],
+    "/es/not-found": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/es/not-found.js"
+    ],
+    "/es/[[...slug]]/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/es/[[...slug]]/page.js"
+    ]
+  }
+}

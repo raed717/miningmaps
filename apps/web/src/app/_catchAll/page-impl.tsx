@@ -13,6 +13,7 @@ import { mapTranslations } from "@/lib/i18n/translations/map";
 import { sampleMapsTranslations } from "@/lib/i18n/translations/sampleMaps";
 import { getSampleMaps } from "@/lib/sampleMapsRepo";
 import { commodityLabel } from "@/lib/projectCommodities";
+import { displayTags } from "@/lib/projectTags";
 import { projectsTranslations } from "@/lib/i18n/translations/projects";
 import ClientPage from "./client";
 
@@ -907,7 +908,8 @@ export default async function CatchAllPage({
           "@type": "Place",
           name: project.region,
         },
-        keywords: project.tags?.join(", "),
+        // Commodities (projects.commodities) first, then tags, in the page's language.
+        keywords: displayTags(project, slugArray[0] === "es" || slugArray[0] === "fr" ? slugArray[0] : "en").join(", ") || undefined,
         author: {
           "@type": "Person",
           "@id": "https://www.miningpropertymaps.com/#chris-adamson",

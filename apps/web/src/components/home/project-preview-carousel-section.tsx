@@ -12,6 +12,7 @@ import {
 import { mono } from "@/lib/fonts";
 import { useHomePreview } from "@/lib/projectDataContext";
 import { useI18n } from "@/lib/i18n/context";
+import { displayTags } from "@/lib/projectTags";
 import { homeTranslations } from "@/lib/i18n/translations/home";
 import { getLocalizedPath } from "@/lib/i18n/navigation";
 import { ProjectFanDeck } from "@/components/home/project-fan-deck";
@@ -152,7 +153,7 @@ export function ProjectPreviewCarouselSection() {
 
                   {/* Tags */}
                   <div className="mt-4 flex flex-wrap gap-1.5">
-                    {(project.tags ?? []).slice(0, 3).map((tag) => (
+                    {displayTags(project, locale).slice(0, 3).map((tag) => (
                       <span
                         key={tag}
                         className={`border border-border bg-background px-2 py-0.5 text-[9px] uppercase tracking-[0.14em] text-muted-foreground ${mono.className}`}
@@ -160,11 +161,11 @@ export function ProjectPreviewCarouselSection() {
                         {tag}
                       </span>
                     ))}
-                    {(project.tags?.length || 0) > 3 && (
+                    {displayTags(project, locale).length > 3 && (
                       <span
                         className={`border border-border px-2 py-0.5 text-[9px] uppercase tracking-widest text-[#555] ${mono.className}`}
                       >
-                        +{(project.tags?.length || 0) - 3}
+                        +{displayTags(project, locale).length - 3}
                       </span>
                     )}
                   </div>

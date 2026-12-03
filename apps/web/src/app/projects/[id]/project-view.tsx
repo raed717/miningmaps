@@ -23,6 +23,7 @@ import {
 import { useProjectDetail } from "@/lib/projectDataContext";
 import { ImageViewerTrigger } from "@/components/fullscreen-image-viewer";
 import { useI18n } from "@/lib/i18n/context";
+import { displayTags } from "@/lib/projectTags";
 import { getLocalizedPath } from "@/lib/i18n/navigation";
 import { projectsTranslations } from "@/lib/i18n/translations/projects";
 
@@ -945,7 +946,7 @@ export default function ProjectDetails({
               </div>
             )}
 
-            {(project.tags || project.date || project.author) && (
+            {(displayTags(project, locale).length > 0 || project.date || project.author) && (
               <div className="rounded-xl border border-border/50 bg-card p-6 mt-6">
                 <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                   {d.projectMeta}
@@ -986,13 +987,13 @@ export default function ProjectDetails({
                       </span>
                     </div>
                   )}
-                  {project.tags && project.tags.length > 0 && (
+                  {displayTags(project, locale).length > 0 && (
                     <div className="flex flex-col pt-2">
                       <span className="text-xs text-muted-foreground mb-2">
                         {d.tags}
                       </span>
                       <div className="flex flex-wrap gap-2">
-                        {project.tags.map((tag, idx) => (
+                        {displayTags(project, locale).map((tag, idx) => (
                           <span
                             key={idx}
                             className="inline-flex items-center rounded-md bg-secondary/50 px-2 py-1 text-xs font-medium text-secondary-foreground"

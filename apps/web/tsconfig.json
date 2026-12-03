@@ -34,8 +34,9 @@
     "**/*.tsx",
     "./dist/types/**/*.ts",
     ".next/types/**/*.ts",
+    "dist/branch-dev/types/**/*.ts",
     "next-env.d.ts",
-    "dist/branch-dev/types/**/*.ts"
+    ".next-branch/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

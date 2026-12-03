@@ -1,0 +1,122 @@
+{
+  "App.tsx -> @/app/dashboard/dashboard-view": {
+    "id": "App.tsx -> @/app/dashboard/dashboard-view",
+    "files": [
+      "static/chunks/_app-pages-browser_src_app_dashboard_dashboard-view_tsx.js"
+    ]
+  },
+  "App.tsx -> @/app/map/map-view": {
+    "id": "App.tsx -> @/app/map/map-view",
+    "files": [
+      "static/chunks/_app-pages-browser_src_app_map_map-view_tsx.js"
+    ]
+  },
+  "App.tsx -> @/app/projects/[id]/project-view": {
+    "id": "App.tsx -> @/app/projects/[id]/project-view",
+    "files": [
+      "static/chunks/_app-pages-browser_src_app_projects_id_project-view_tsx.js"
+    ]
+  },
+  "App.tsx -> @/views/about-page": {
+    "id": "App.tsx -> @/views/about-page",
+    "files": [
+      "static/chunks/_app-pages-browser_src_views_about-page_tsx.js"
+    ]
+  },
+  "App.tsx -> @/views/account-page": {
+    "id": "App.tsx -> @/views/account-page",
+    "files": [
+      "static/chunks/_app-pages-browser_src_views_account-page_tsx.js"
+    ]
+  },
+  "App.tsx -> @/views/auth-page": {
+    "id": "App.tsx -> @/views/auth-page",
+    "files": [
+      "static/chunks/_app-pages-browser_src_views_auth-page_tsx.js"
+    ]
+  },
+  "App.tsx -> @/views/community-page": {
+    "id": "App.tsx -> @/views/community-page",
+    "files": [
+      "static/chunks/_app-pages-browser_src_views_community-page_tsx.js"
+    ]
+  },
+  "App.tsx -> @/views/contact-page": {
+    "id": "App.tsx -> @/views/contact-page",
+    "files": [
+      "static/chunks/_app-pages-browser_src_views_contact-page_tsx.js"
+    ]
+  },
+  "App.tsx -> @/views/home-page": {
+    "id": "App.tsx -> @/views/home-page",
+    "files": [
+      "static/chunks/_app-pages-browser_src_views_home-page_tsx.js"
+    ]
+  },
+  "App.tsx -> @/views/not-found-page": {
+    "id": "App.tsx -> @/views/not-found-page",
+    "files": [
+      "static/chunks/_app-pages-browser_src_views_not-found-page_tsx.js"
+    ]
+  },
+  "App.tsx -> @/views/other-projects-page": {
+    "id": "App.tsx -> @/views/other-projects-page",
+    "files": [
+      "static/chunks/_app-pages-browser_src_views_other-projects-page_tsx.js"
+    ]
+  },
+  "App.tsx -> @/views/partners-page": {
+    "id": "App.tsx -> @/views/partners-page",
+    "files": [
+      "static/chunks/_app-pages-browser_src_views_partners-page_tsx.js"
+    ]
+  },
+  "App.tsx -> @/views/post-detail-page": {
+    "id": "App.tsx -> @/views/post-detail-page",
+    "files": [
+      "static/chunks/_app-pages-browser_src_views_post-detail-page_tsx.js"
+    ]
+  },
+  "App.tsx -> @/views/posts-page": {
+    "id": "App.tsx -> @/views/posts-page",
+    "files": [
+      "static/chunks/_app-pages-browser_src_views_posts-page_tsx.js"
+    ]
+  },
+  "App.tsx -> @/views/projects-page": {
+    "id": "App.tsx -> @/views/projects-page",
+    "files": [
+      "static/chunks/_app-pages-browser_src_views_projects-page_tsx.js"
+    ]
+  },
+  "App.tsx -> @/views/sample-maps-page": {
+    "id": "App.tsx -> @/views/sample-maps-page",
+    "files": [
+      "static/chunks/_app-pages-browser_src_views_sample-maps-page_tsx.js"
+    ]
+  },
+  "App.tsx -> @/views/services-page": {
+    "id": "App.tsx -> @/views/services-page",
+    "files": [
+      "static/chunks/_app-pages-browser_src_views_services-page_tsx.js"
+    ]
+  },
+  "app\\projects\\[id]\\project-view.tsx -> @/components/pdf-preview": {
+    "id": "app\\projects\\[id]\\project-view.tsx -> @/components/pdf-preview",
+    "files": [
+      "static/chunks/_app-pages-browser_src_components_pdf-preview_tsx.js"
+    ]
+  },
+  "app\\projects\\[id]\\project-view.tsx -> @/components/project-location-map": {
+    "id": "app\\projects\\[id]\\project-view.tsx -> @/components/project-location-map",
+    "files": [
+      "static/chunks/_app-pages-browser_src_components_project-location-map_tsx.js"
+    ]
+  },
+  "lib\\useAuthSession.ts -> @/lib/authClient": {
+    "id": "lib\\useAuthSession.ts -> @/lib/authClient",
+    "files": [
+      "static/chunks/_app-pages-browser_src_lib_authClient_ts.js"
+    ]
+  }
+}
