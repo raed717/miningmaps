@@ -1,5 +1,0 @@
-{
-  "/(en)/[[...slug]]/page": "app/(en)/[[...slug]]/page.js",
-  "/fr/[[...slug]]/page": "app/fr/[[...slug]]/page.js",
-  "/es/[[...slug]]/page": "app/es/[[...slug]]/page.js"
-}
