@@ -11,6 +11,7 @@ import { HolidayOfferPopup } from "@/components/holiday-offer-popup";
 import { Analytics } from "@vercel/analytics/next";
 import { I18nProvider } from "@/lib/i18n/context";
 import { parseLocaleFromPath } from "@/lib/i18n/navigation";
+import { isReturningTo, settleReturn } from "@/lib/listReturn";
 
 const HomePage = dynamic(() => import("@/views/home-page"), {
   loading: () => <Loader message="Loading Home..." />,
@@ -88,6 +89,10 @@ export default function App() {
   }, [pathname]);
 
   useEffect(() => {
+    // Back/Forward or a project page's "Back to projects": the list restores its own scroll.
+    if (isReturningTo(normalizedPathname)) return;
+    settleReturn(normalizedPathname);
+
     const hash = window.location.hash.slice(1);
 
     if (!hash) {

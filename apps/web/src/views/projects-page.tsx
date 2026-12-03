@@ -22,7 +22,14 @@ import { ExpandableSummary } from "@/components/expandable-summary";
 import { CardSubProjectList } from "@/components/card-sub-project-list";
 import { displayTags, searchableTags } from "@/lib/projectTags";
 import { SPECIMEN_FILTERS, SPECIMENS_FILTER, matchesListingFilter } from "@/lib/projectCategories";
-import { COMMODITIES, COMMODITY_FILTERS, commodityFilterLabel, commodityLabel } from "@/lib/projectCommodities";
+import {
+  COMMODITIES,
+  COMMODITY_FILTERS,
+  commodityFilterKeys,
+  commodityFilterLabel,
+  commodityLabel,
+} from "@/lib/projectCommodities";
+import { restoreListScroll, saveList } from "@/lib/listReturn";
 import {
   FilterDrawer,
   FilterPanelHeader,
@@ -82,14 +89,27 @@ export default function ProjectsPage({ showOnlyForSale = false, locale: propLoca
   const [filtersOpen, setFiltersOpen] = useState(false);
   const closeFilters = useCallback(() => setFiltersOpen(false), []);
 
+  // Filters live in the URL (?q=…&status=for-sale&commodity=gold or &type=fossils), so Back from a
+  // project page, a reload or a shared link shows the same list. Read once on mount; written back
+  // below with history.replaceState. Older links' ?forSale=true / ?sold=true / ?filter= still work.
+  const [urlRead, setUrlRead] = useState(false);
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
-      if (params.get("forSale") === "true" || params.get("filter") === "for-sale") {
+      const status = params.get("status");
+      if (status === "for-sale" || params.get("forSale") === "true" || params.get("filter") === "for-sale") {
         setSaleFilter("for-sale");
-      } else if (params.get("sold") === "true" || params.get("filter") === "sold") {
+      } else if (status === "sold" || params.get("sold") === "true" || params.get("filter") === "sold") {
         setSaleFilter("sold");
       }
+      const q = params.get("q");
+      if (q) setSearchQuery(q);
+      // ?commodity=gold (links from the project page's commodity tiles) -> that metal's button.
+      const commodityParam = params.get("commodity")?.toLowerCase();
+      const commodityFilter = COMMODITY_FILTERS.find((f) =>
+        (f.keys as readonly string[]).includes(commodityParam ?? ""),
+      );
+      if (commodityFilter) setActiveFilter(commodityFilter.filter);
       const typeParam = params.get("type")?.toLowerCase();
       if (
         typeParam === "fossils-agates-gemstones" ||
@@ -106,6 +126,51 @@ export default function ProjectsPage({ showOnlyForSale = false, locale: propLoca
         }
       }
     }
+    setUrlRead(true);
+  }, []);
+
+  // Coming back (browser Back, or a project page's back button): scroll to where the visitor was,
+  // once the URL's filters are applied. Must run before the URL-sync effect below saves again.
+  useEffect(() => {
+    if (!urlRead) return;
+    return restoreListScroll();
+  }, [urlRead]);
+
+  // Keep the URL in step with the filters (replaceState: no new history entries) and remember
+  // this list's URL and scroll position for the return.
+  useEffect(() => {
+    if (!urlRead) return;
+    const params = new URLSearchParams(window.location.search);
+    for (const key of ["q", "status", "commodity", "type", "forSale", "sold", "filter"]) params.delete(key);
+    if (searchQuery.trim()) params.set("q", searchQuery);
+    if (!showOnlyForSale && saleFilter !== "all") params.set("status", saleFilter);
+    if (activeFilter) {
+      const commodityKeys = commodityFilterKeys(activeFilter);
+      if (commodityKeys) params.set("commodity", commodityKeys[0]);
+      else params.set("type", activeFilter === FOSSILS_GEMSTONES_TYPE ? "specimens" : activeFilter.toLowerCase());
+    }
+    const search = params.toString();
+    const url = `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`;
+    if (url !== window.location.pathname + window.location.search + window.location.hash) {
+      window.history.replaceState(window.history.state, "", url);
+    }
+    saveList(window.scrollY);
+  }, [urlRead, searchQuery, saleFilter, activeFilter, showOnlyForSale]);
+
+  useEffect(() => {
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        saveList(window.scrollY);
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.cancelAnimationFrame(frame);
+    };
   }, []);
 
   // Cards: every top-level project with its sub-projects.

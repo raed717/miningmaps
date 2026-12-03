@@ -7,6 +7,8 @@ node_modules
 dist
 build
 .next
+# Extra build dirs from NEXT_DIST_DIR (e.g. .next-branch for a second dev server)
+.next-*
 *.tsbuildinfo
 
 # Environment variables

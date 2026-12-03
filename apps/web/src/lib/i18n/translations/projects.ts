@@ -102,6 +102,9 @@ export const projectsTranslations: Record<Locale, ProjectsPageTranslation> = {
       author: "Author",
       date: "Date",
       tags: "Tags",
+      commodities: "Commodities",
+      primaryCommodity: "Main",
+      viewCommodityProjects: "See all {name} properties",
     },
     extendedArchive: {
       badge: "EXTENDED ARCHIVE",
@@ -224,6 +227,9 @@ export const projectsTranslations: Record<Locale, ProjectsPageTranslation> = {
       author: "Autor",
       date: "Fecha",
       tags: "Etiquetas",
+      commodities: "Materias primas",
+      primaryCommodity: "Principal",
+      viewCommodityProjects: "Ver todas las propiedades de {name}",
     },
     extendedArchive: {
       badge: "ARCHIVO EXTENDIDO",
@@ -346,6 +352,9 @@ export const projectsTranslations: Record<Locale, ProjectsPageTranslation> = {
       author: "Auteur",
       date: "Date",
       tags: "Mots-clés",
+      commodities: "Substances",
+      primaryCommodity: "Principale",
+      viewCommodityProjects: "Voir toutes les propriétés : {name}",
     },
     extendedArchive: {
       badge: "ARCHIVES ÉTENDUES",

@@ -619,6 +619,12 @@ export interface ProjectsPageTranslation {
     author: string;
     date: string;
     tags: string;
+    /** Heading of the commodity tiles (projects.commodities). */
+    commodities: string;
+    /** Badge on the first (primary) commodity tile. */
+    primaryCommodity: string;
+    /** Tooltip / label of a commodity tile link; "{name}" is the commodity. */
+    viewCommodityProjects: string;
   };
   extendedArchive: {
     badge: string;

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 
 const PdfPreview = dynamic(() => import("@/components/pdf-preview"), { ssr: false });
@@ -23,8 +24,9 @@ import {
 import { useProjectDetail } from "@/lib/projectDataContext";
 import { ImageViewerTrigger } from "@/components/fullscreen-image-viewer";
 import { useI18n } from "@/lib/i18n/context";
-import { displayTags } from "@/lib/projectTags";
+import { ProjectCommodities } from "@/components/project-commodities";
 import { getLocalizedPath } from "@/lib/i18n/navigation";
+import { lastListUrl, returnToList } from "@/lib/listReturn";
 import { projectsTranslations } from "@/lib/i18n/translations/projects";
 
 const DATE_LOCALES = { en: "en-US", es: "es-ES", fr: "fr-FR" } as const;
@@ -57,6 +59,17 @@ export default function ProjectDetails({
 }) {
   const { locale } = useI18n();
   const d = (projectsTranslations[locale] || projectsTranslations.en).detail;
+  const router = useRouter();
+  // "Back to projects": return to the list this visitor came from in this tab, with its filters
+  // and scroll position (see lib/listReturn.ts); otherwise the plain link to /projects.
+  const backToList = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const url = lastListUrl([getLocalizedPath("/projects", locale), getLocalizedPath("/properties", locale)]);
+    if (!url) return;
+    e.preventDefault();
+    returnToList(url);
+    router.push(url);
+  };
   const [showFloatingBack, setShowFloatingBack] = useState(false);
   const [activeHeadingId, setActiveHeadingId] = useState<string | null>(null);
   const [highlightedHeadingId, setHighlightedHeadingId] = useState<string | null>(null);
@@ -195,6 +208,7 @@ export default function ProjectDetails({
           <div className="container mx-auto px-4 pb-12">
             <Link
               href={getLocalizedPath("/projects", locale)}
+              onClick={backToList}
               className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-background/70 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-primary backdrop-blur-md transition-all hover:border-primary hover:bg-background/90 hover:text-primary"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
@@ -304,6 +318,7 @@ export default function ProjectDetails({
       {/* Floating Back Button — visible when hero is scrolled past */}
       <Link
         href={getLocalizedPath("/projects", locale)}
+        onClick={backToList}
         className={`fixed bottom-6 left-6 z-50 flex items-center gap-2 rounded-full border border-primary/30 bg-background/80 px-3.5 py-2 text-[10px] font-bold uppercase tracking-widest text-primary shadow-lg backdrop-blur-md transition-all duration-300 hover:border-primary hover:bg-background hover:text-primary md:bottom-8 md:left-8 ${
           showFloatingBack
             ? "translate-y-0 opacity-100"
@@ -946,12 +961,21 @@ export default function ProjectDetails({
               </div>
             )}
 
-            {(displayTags(project, locale).length > 0 || project.date || project.author) && (
+            {((project.commodities?.length ?? 0) > 0 || (project.tags?.length ?? 0) > 0 || project.date || project.author) && (
               <div className="rounded-xl border border-border/50 bg-card p-6 mt-6">
                 <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                   {d.projectMeta}
                 </h3>
                 <div className="space-y-4 text-sm">
+                  <ProjectCommodities
+                    commodities={project.commodities ?? []}
+                    locale={locale}
+                    labels={{
+                      title: d.commodities,
+                      primary: d.primaryCommodity,
+                      viewAll: d.viewCommodityProjects,
+                    }}
+                  />
                   {project.author && (
                     <div className="flex flex-col">
                       <span className="text-xs text-muted-foreground">
@@ -987,13 +1011,14 @@ export default function ProjectDetails({
                       </span>
                     </div>
                   )}
-                  {displayTags(project, locale).length > 0 && (
+                  {/* Tags only: commodities have their own tiles above. */}
+                  {project.tags && project.tags.length > 0 && (
                     <div className="flex flex-col pt-2">
                       <span className="text-xs text-muted-foreground mb-2">
                         {d.tags}
                       </span>
                       <div className="flex flex-wrap gap-2">
-                        {displayTags(project, locale).map((tag, idx) => (
+                        {project.tags.map((tag, idx) => (
                           <span
                             key={idx}
                             className="inline-flex items-center rounded-md bg-secondary/50 px-2 py-1 text-xs font-medium text-secondary-foreground"
