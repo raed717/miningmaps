@@ -65,11 +65,17 @@ export const servicesTranslations: Record<Locale, ServicesTranslation> = {
       offerLabel: "Partner offer",
       discountNote: "Mention code {code} when you sign up with {partner} to get ${amount} off.",
       discountNotePercent: "Mention code {code} when you buy from {partner} to get {amount}% off your purchases.",
-      kinds: { business: "Local business", group: "Facebook group", institution: "University", gemSeller: "Gem seller" },
+      kinds: { business: "Local business", group: "Facebook group", institution: "University", gemSeller: "Gem seller", lawFirm: "Law firm" },
       descriptions: {
         "grants-land-services": "Professional land clearing and forestry services, focused on quality work and reliable service.",
         "mining-claims-for-sale": "Facebook group for mining claims for sale",
         "chris-robak": "Gem seller offering gemstones for sale.",
+        dentons:
+          "Adamson Geomatics completed extensive Crown Grant research with Dentons and many Purchase and Sale and Royalty Agreements. We valued their diligence and knowledge of the subject matter.",
+        "bennett-jones":
+          "Adamson Geomatics has worked with Bennett Jones in several roles for many years on many complex land issues, and we are always impressed by the work they do.",
+        "mccarthy-tetrault":
+          "Adamson Geomatics has worked extensively with one of their lead counsel and recommends them for Crown Grant and mineral tenure issues in B.C. as well.",
         ubc: "Chris Adamson is a UBC alumnus (B.A. in Geography, 2006). We partner with UBC to provide employment opportunities to students, and one UBC student is currently on our team.",
       },
     },
@@ -411,11 +417,17 @@ export const servicesTranslations: Record<Locale, ServicesTranslation> = {
       offerLabel: "Oferta de socio",
       discountNote: "Mencione el código {code} al registrarse con {partner} y obtenga ${amount} de descuento.",
       discountNotePercent: "Mencione el código {code} al comprarle a {partner} y obtenga un {amount} % de descuento en sus compras.",
-      kinds: { business: "Empresa local", group: "Grupo de Facebook", institution: "Universidad", gemSeller: "Vendedor de gemas" },
+      kinds: { business: "Empresa local", group: "Grupo de Facebook", institution: "Universidad", gemSeller: "Vendedor de gemas", lawFirm: "Bufete de abogados" },
       descriptions: {
         "grants-land-services": "Servicios profesionales de desmonte y forestales, centrados en un trabajo de calidad y un servicio confiable.",
         "mining-claims-for-sale": "Grupo de Facebook de concesiones mineras en venta",
         "chris-robak": "Vendedor de gemas con piedras preciosas a la venta.",
+        dentons:
+          "Adamson Geomatics realizó con Dentons una amplia investigación sobre Crown Grants, así como numerosos acuerdos de compraventa y de regalías. Valoramos su diligencia y su conocimiento de la materia.",
+        "bennett-jones":
+          "Adamson Geomatics ha trabajado con Bennett Jones en diversas funciones durante muchos años en numerosos asuntos territoriales complejos, y su trabajo siempre nos impresiona.",
+        "mccarthy-tetrault":
+          "Adamson Geomatics ha trabajado ampliamente con uno de sus abogados principales y también los recomienda para asuntos de Crown Grants y de tenencia minera en Columbia Británica.",
         ubc: "Chris Adamson es egresado de UBC (licenciatura en Geografía, 2006). Colaboramos con UBC para ofrecer oportunidades de empleo a estudiantes, y actualmente un estudiante de UBC forma parte de nuestro equipo.",
       },
     },
@@ -756,11 +768,17 @@ export const servicesTranslations: Record<Locale, ServicesTranslation> = {
       offerLabel: "Offre partenaire",
       discountNote: "Mentionnez le code {code} lors de votre inscription chez {partner} pour obtenir {amount}\u00a0$ de réduction.",
       discountNotePercent: "Mentionnez le code {code} lors de vos achats chez {partner} pour obtenir {amount} % de réduction.",
-      kinds: { business: "Entreprise locale", group: "Groupe Facebook", institution: "Université", gemSeller: "Vendeur de pierres précieuses" },
+      kinds: { business: "Entreprise locale", group: "Groupe Facebook", institution: "Université", gemSeller: "Vendeur de pierres précieuses", lawFirm: "Cabinet d'avocats" },
       descriptions: {
         "grants-land-services": "Services professionnels de défrichage et de foresterie, axés sur un travail de qualité et un service fiable.",
         "mining-claims-for-sale": "Groupe Facebook de claims miniers à vendre",
         "chris-robak": "Pierres précieuses à vendre.",
+        dentons:
+          "Adamson Geomatics a mené avec Dentons d'importantes recherches sur les Crown Grants ainsi que de nombreux contrats d'achat-vente et de redevances. Nous avons apprécié leur rigueur et leur connaissance du sujet.",
+        "bennett-jones":
+          "Adamson Geomatics collabore avec Bennett Jones à divers titres depuis de nombreuses années sur de nombreux dossiers fonciers complexes, et leur travail nous impressionne toujours.",
+        "mccarthy-tetrault":
+          "Adamson Geomatics a beaucoup travaillé avec l'un de leurs avocats principaux et les recommande également pour les questions de Crown Grants et de titres miniers en Colombie-Britannique.",
         ubc: "Chris Adamson est diplômé de l'UBC (baccalauréat en géographie, 2006). Nous collaborons avec l'UBC pour offrir des possibilités d'emploi aux étudiants, et un étudiant de l'UBC fait actuellement partie de notre équipe.",
       },
     },

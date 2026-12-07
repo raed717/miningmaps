@@ -84,6 +84,15 @@ export type ProjectSection =
       rows: (string | number)[][];
       links?: LinkPreview[];
       VideoLinks?: VideoLink[];
+    }
+  // A confidential document that is never on the site, available on request by email
+  // (src/components/document-request.tsx opens an email to the project's contact address).
+  | {
+      heading?: string;
+      type: "DocumentRequest";
+      /** The document's name, e.g. "Mt Wells Group of Projects – December 2026 update". */
+      title: string;
+      content?: string;
     };
 
 export type QuickFact = {

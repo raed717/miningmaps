@@ -92,6 +92,8 @@ const getTagColor = (filter: string | null): string | null => {
       return "#39FF14"; // Uranium Neon Lime
     case "lithium":
       return "#FF007F"; // Lithium Hot Pink
+    case "tungsten":
+      return "#7B9EC9"; // Tungsten Steel Blue
     case "fossils":
       return "#D2A679"; // Fossil Sandstone
     case "agates":

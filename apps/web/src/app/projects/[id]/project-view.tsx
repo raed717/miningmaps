@@ -25,6 +25,7 @@ import { useProjectDetail } from "@/lib/projectDataContext";
 import { ImageViewerTrigger } from "@/components/fullscreen-image-viewer";
 import { useI18n } from "@/lib/i18n/context";
 import { ProjectCommodities } from "@/components/project-commodities";
+import { DocumentRequest } from "@/components/document-request";
 import { getLocalizedPath } from "@/lib/i18n/navigation";
 import { lastListUrl, returnToList } from "@/lib/listReturn";
 import { projectsTranslations } from "@/lib/i18n/translations/projects";
@@ -579,6 +580,16 @@ export default function ProjectDetails({
                       />
                     </div>
                   </div>
+                )}
+
+                {section.type === "DocumentRequest" && section.title && (
+                  <DocumentRequest
+                    title={section.title}
+                    content={section.content}
+                    email={project.contactEmail || "chris@miningpropertymaps.com"}
+                    projectUrl={`https://www.miningpropertymaps.com${getLocalizedPath(`/projects/${project.id}`, locale)}`}
+                    labels={d.documentRequest}
+                  />
                 )}
 
                 {section.type === "paragraph" && (

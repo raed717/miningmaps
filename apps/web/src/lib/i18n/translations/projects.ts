@@ -105,6 +105,12 @@ export const projectsTranslations: Record<Locale, ProjectsPageTranslation> = {
       commodities: "Commodities",
       primaryCommodity: "Main",
       viewCommodityProjects: "See all {name} properties",
+      documentRequest: {
+        badge: "On request",
+        request: "Request by email",
+        emailSubject: "Request: {title}",
+        emailBody: "Hello,\n\nI would like to receive the {title}.",
+      },
     },
     extendedArchive: {
       badge: "EXTENDED ARCHIVE",
@@ -230,6 +236,12 @@ export const projectsTranslations: Record<Locale, ProjectsPageTranslation> = {
       commodities: "Materias primas",
       primaryCommodity: "Principal",
       viewCommodityProjects: "Ver todas las propiedades de {name}",
+      documentRequest: {
+        badge: "Bajo solicitud",
+        request: "Solicitar por correo",
+        emailSubject: "Solicitud: {title}",
+        emailBody: "Hola:\n\nMe gustaría recibir el documento «{title}».",
+      },
     },
     extendedArchive: {
       badge: "ARCHIVO EXTENDIDO",
@@ -355,6 +367,12 @@ export const projectsTranslations: Record<Locale, ProjectsPageTranslation> = {
       commodities: "Substances",
       primaryCommodity: "Principale",
       viewCommodityProjects: "Voir toutes les propriétés : {name}",
+      documentRequest: {
+        badge: "Sur demande",
+        request: "Demander par courriel",
+        emailSubject: "Demande : {title}",
+        emailBody: "Bonjour,\n\nJe souhaiterais recevoir le document « {title} ».",
+      },
     },
     extendedArchive: {
       badge: "ARCHIVES ÉTENDUES",

@@ -59,6 +59,7 @@ export const COMMODITY_FILTERS = [
   { filter: "Nickel", keys: ["nickel"] },
   { filter: "Uranium", keys: ["uranium"] },
   { filter: "Lithium", keys: ["lithium"] },
+  { filter: "Tungsten", keys: ["tungsten"] },
 ] as const satisfies readonly { filter: string; keys: readonly CommodityKey[] }[];
 
 const FILTER_KEYS = new Map<string, readonly CommodityKey[]>(COMMODITY_FILTERS.map((f) => [f.filter, f.keys]));

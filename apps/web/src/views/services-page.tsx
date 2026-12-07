@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   Tag,
   Users,
+  Scale,
 } from "lucide-react";
 import { inter, mono } from "@/lib/fonts";
 import { pastClients } from "@/lib/pastClientsData";
@@ -46,6 +47,7 @@ const partnerKindIcons: Record<Partner["kind"], typeof Building2> = {
   group: Users,
   institution: GraduationCap,
   gemSeller: Gem,
+  lawFirm: Scale,
 };
 
 const serviceIcons = [ShieldCheck, BriefcaseBusiness, Crosshair, FileText, Mountain];

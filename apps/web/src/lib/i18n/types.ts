@@ -192,7 +192,7 @@ export interface ServicesTranslation {
     /** Same, for a percent discount on purchases (Partner.discount.unit "percent"). */
     discountNotePercent: string;
     /** Label under the partner's name, keyed by Partner.kind. */
-    kinds: Record<"business" | "group" | "institution" | "gemSeller", string>;
+    kinds: Record<"business" | "group" | "institution" | "gemSeller" | "lawFirm", string>;
     /** Keyed by partner id (src/lib/partnersData.ts). */
     descriptions: Record<string, string>;
   };
@@ -625,6 +625,15 @@ export interface ProjectsPageTranslation {
     primaryCommodity: string;
     /** Tooltip / label of a commodity tile link; "{name}" is the commodity. */
     viewCommodityProjects: string;
+    /** "DocumentRequest" sections: a confidential document available on request by email. */
+    documentRequest: {
+      badge: string;
+      request: string;
+      /** Email subject; "{title}" is the document's name. */
+      emailSubject: string;
+      /** First line of the email body; "{title}" is the document's name. */
+      emailBody: string;
+    };
   };
   extendedArchive: {
     badge: string;
