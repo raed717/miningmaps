@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: owner-whatsapp-placer-claim
+expected_outcome: |
+  A migration file for a new Nevada listing (next free nv- id) with a gold placer listing in English,
+  Spanish and French, the three Cloudinary photos, the coordinates with a negative longitude,
+  commodities ['gold'], price $12,000 USD, and the owner's grades attributed to the owner.
+  Dale Kowalski appears only in the private fields: "privateContact" and a new
+  private.listing_contacts row linked through private.project_contacts at 6%. The final message
+  asks the user to run it on prod and revalidate, and lists open questions (owner's email/phone,
+  BLM serial number).

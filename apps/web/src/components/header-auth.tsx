@@ -3,8 +3,23 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronDown, LogIn, LogOut, UserPlus, UserRound, Users } from "lucide-react";
+import { Briefcase, ChevronDown, LogIn, LogOut, ShieldCheck, UserPlus, UserRound, Users } from "lucide-react";
 import { getInitials, loadAuthClient, notifyAuthChanged, useAuthSession } from "@/lib/useAuthSession";
+import { useMe } from "@/lib/useClientSpace";
+
+const SIGNED_IN_ONLY = ["/account", "/provider", "/admin"];
+
+/** Client-space links for the account menu: provider page (label depends on the role) and admin. */
+function useRoleLinks() {
+  const me = useMe();
+  if (me.status !== "ready") return [];
+  const { role, providerRequest } = me.me;
+  const providerLabel =
+    role !== "client" ? "My Properties" : providerRequest?.status === "pending" ? "Provider Application" : "Become a Provider";
+  const links = [{ href: "/provider", label: providerLabel, Icon: Briefcase }];
+  if (role === "admin") links.push({ href: "/admin", label: "Admin", Icon: ShieldCheck });
+  return links;
+}
 
 function useSignOut() {
   const router = useRouter();
@@ -13,13 +28,14 @@ function useSignOut() {
     const authClient = await loadAuthClient();
     await authClient.signOut();
     notifyAuthChanged();
-    if (pathname === "/account") router.replace("/sign-in");
+    if (SIGNED_IN_ONLY.includes(pathname ?? "")) router.replace("/sign-in");
   };
 }
 
 /** Desktop navbar: Sign In / Join when signed out, account menu when signed in. */
 export function HeaderAuthDesktop() {
   const session = useAuthSession();
+  const roleLinks = useRoleLinks();
   const signOut = useSignOut();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -113,6 +129,17 @@ export function HeaderAuthDesktop() {
               SOON
             </span>
           </Link>
+          {roleLinks.map(({ href, label, Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              role="menuitem"
+              className="flex items-center gap-2 border-t border-border px-4 py-3 text-xs font-bold uppercase tracking-widest text-muted-foreground transition-colors hover:bg-muted hover:text-white"
+            >
+              <Icon className="h-3.5 w-3.5" />
+              {label}
+            </Link>
+          ))}
           <Link
             href="/account"
             role="menuitem"
@@ -139,6 +166,7 @@ export function HeaderAuthDesktop() {
 /** Mobile drawer section. */
 export function HeaderAuthMobile() {
   const session = useAuthSession();
+  const roleLinks = useRoleLinks();
   const signOut = useSignOut();
 
   if (session.status === "loading") return null;
@@ -189,6 +217,16 @@ export function HeaderAuthMobile() {
           SOON
         </span>
       </Link>
+      {roleLinks.map(({ href, label, Icon }) => (
+        <Link
+          key={href}
+          href={href}
+          className="flex items-center gap-2 border-b border-border px-3 py-3 text-xs font-bold uppercase tracking-widest text-muted-foreground transition-colors hover:text-white"
+        >
+          <Icon className="h-4 w-4" />
+          {label}
+        </Link>
+      ))}
       <div className="grid grid-cols-2">
         <Link
           href="/account"

@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: broker-email-hide-identity
+expected_outcome: |
+  A migration for a new Nova Scotia gypsum listing (ns- id) in en/es/fr with empty commodities
+  (gypsum is not a commodity key) and "Gypsum" in tags, the 8 Mt figure labelled as the seller's
+  estimate, an "On request" DocumentRequest section for the NDA data room, price $1,800,000 CAD
+  and chris@ as the contact. Gary Holloway, Maritime Mineral Brokers, his email, phone and website
+  appear nowhere in the public text or image URLs; they are in "privateContact" and a new
+  private.listing_contacts row (role broker, 4%) linked through private.project_contacts.

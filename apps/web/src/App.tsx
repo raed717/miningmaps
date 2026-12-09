@@ -46,6 +46,14 @@ const CommunityPage = dynamic(() => import("@/views/community-page"), {
   loading: () => <Loader message="Opening Community Hub..." />,
   ssr: false,
 });
+const ProviderPage = dynamic(() => import("@/views/provider-page"), {
+  loading: () => <Loader message="Loading..." />,
+  ssr: false,
+});
+const AdminPage = dynamic(() => import("@/views/admin-page"), {
+  loading: () => <Loader message="Loading..." />,
+  ssr: false,
+});
 const NotFoundPage = dynamic(() => import("@/views/not-found-page"));
 const MapView = dynamic(() => import("@/app/map/map-view"), {
   loading: () => <Loader message="Initializing Interactive Map..." />,
@@ -154,6 +162,10 @@ export default function App() {
     content = <AccountPage />;
   } else if (normalizedPathname === "/community") {
     content = <CommunityPage />;
+  } else if (normalizedPathname === "/provider") {
+    content = <ProviderPage />;
+  } else if (normalizedPathname === "/admin") {
+    content = <AdminPage />;
   } else if (normalizedPathname === "/post" || normalizedPathname === "/posts") {
     content = <PostsPage />;
   } else if (segments[0] === "projects" && segments.length === 2) {

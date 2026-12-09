@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { revalidatePath } from "next/cache";
+import { revalidateProjectPages } from "@/lib/revalidateProjects";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -22,8 +22,6 @@ const schema = z.object({
     .max(200)
     .optional(),
 });
-
-const LOCALE_PREFIXES = ["", "/es", "/fr"];
 
 function isAuthorized(request: NextRequest, secret: string): boolean {
   const header = request.headers.get("authorization") ?? "";
@@ -56,19 +54,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid body" }, { status: 400 });
   }
 
-  const paths: string[] = [];
-  for (const id of parsed.data.ids ?? []) {
-    for (const prefix of LOCALE_PREFIXES) {
-      const path = `${prefix}/projects/${id}`;
-      revalidatePath(path);
-      paths.push(path);
-    }
-  }
-  // Every page of the three catch-all routes, one per locale (home previews, /projects, /map, dashboards).
-  revalidatePath("/(en)/[[...slug]]", "page");
-  revalidatePath("/es/[[...slug]]", "page");
-  revalidatePath("/fr/[[...slug]]", "page");
-  revalidatePath("/sitemap-projects.xml");
+  const paths = revalidateProjectPages(parsed.data.ids ?? []);
 
   return NextResponse.json({ revalidated: true, paths, at: new Date().toISOString() });
 }

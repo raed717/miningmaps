@@ -48,6 +48,8 @@ const STATIC_PAGES = [
   "sign-in",
   "account",
   "community",
+  "provider",
+  "admin",
   "sample-maps",
 ];
 
@@ -154,6 +156,15 @@ const pageMeta: Record<string, Metadata> = {
   // Members-only "coming soon" page shown after sign-in.
   "/community": {
     title: `Community (Coming Soon) — ${siteName}`,
+    robots: { index: false, follow: false },
+  },
+  // Client space (migration 050): provider applications / submissions, and the admin review page.
+  "/provider": {
+    title: `Provider Space — ${siteName}`,
+    robots: { index: false, follow: false },
+  },
+  "/admin": {
+    title: `Admin — ${siteName}`,
     robots: { index: false, follow: false },
   },
   "/about": {
