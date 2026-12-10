@@ -8,7 +8,7 @@ import NavigationProgressBar from "@/components/navigation-progress-bar";
 import Loader from "@/components/loader";
 import { Toaster } from "@/components/ui/sonner";
 import { HolidayOfferPopup } from "@/components/holiday-offer-popup";
-import { Analytics } from "@vercel/analytics/next";
+import { SiteAnalytics } from "@/components/vercel-telemetry";
 import { I18nProvider } from "@/lib/i18n/context";
 import { parseLocaleFromPath } from "@/lib/i18n/navigation";
 import { isReturningTo, settleReturn } from "@/lib/listReturn";
@@ -38,6 +38,14 @@ const AuthPage = dynamic(() => import("@/views/auth-page"), {
   loading: () => <Loader message="Loading..." />,
   ssr: false,
 });
+const ForgotPasswordPage = dynamic(
+  () => import("@/views/password-reset-page").then((m) => m.ForgotPasswordPage),
+  { loading: () => <Loader message="Loading..." />, ssr: false }
+);
+const ResetPasswordPage = dynamic(
+  () => import("@/views/password-reset-page").then((m) => m.ResetPasswordPage),
+  { loading: () => <Loader message="Loading..." />, ssr: false }
+);
 const AccountPage = dynamic(() => import("@/views/account-page"), {
   loading: () => <Loader message="Loading Account..." />,
   ssr: false,
@@ -158,6 +166,10 @@ export default function App() {
     content = <AuthPage mode="sign-up" />;
   } else if (normalizedPathname === "/sign-in") {
     content = <AuthPage mode="sign-in" />;
+  } else if (normalizedPathname === "/forgot-password") {
+    content = <ForgotPasswordPage />;
+  } else if (normalizedPathname === "/reset-password") {
+    content = <ResetPasswordPage />;
   } else if (normalizedPathname === "/account") {
     content = <AccountPage />;
   } else if (normalizedPathname === "/community") {
@@ -182,7 +194,7 @@ export default function App() {
       <div className="grid min-h-svh grid-rows-[auto_1fr] w-full max-w-full overflow-x-clip">
         <NavigationProgressBar />
         <Header />
-        <Analytics />
+        <SiteAnalytics />
         <div className="h-full min-h-0 flex flex-col w-full max-w-full overflow-x-clip">{content}</div>
         <Toaster richColors />
         <HolidayOfferPopup />

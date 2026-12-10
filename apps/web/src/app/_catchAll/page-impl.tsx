@@ -46,6 +46,8 @@ const STATIC_PAGES = [
   "posts",
   "sign-up",
   "sign-in",
+  "forgot-password",
+  "reset-password",
   "account",
   "community",
   "provider",
@@ -147,6 +149,14 @@ const pageMeta: Record<string, Metadata> = {
   },
   "/sign-in": {
     title: `Sign In — ${siteName}`,
+    robots: { index: false, follow: false },
+  },
+  "/forgot-password": {
+    title: `Forgot Password — ${siteName}`,
+    robots: { index: false, follow: false },
+  },
+  "/reset-password": {
+    title: `Set New Password — ${siteName}`,
     robots: { index: false, follow: false },
   },
   "/account": {

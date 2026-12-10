@@ -11,7 +11,7 @@ import "leaflet/dist/leaflet.css";
 import "react-medium-image-zoom/dist/styles.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import type { Metadata } from "next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
+import { SiteSpeedInsights } from "@/components/vercel-telemetry";
 import type { Locale } from "@/lib/i18n/types";
 
 export const rootMetadata: Metadata = {
@@ -204,7 +204,7 @@ export function RootShell({
         >
           <div id="root">{children}</div>
         </ThemeProvider>
-        <SpeedInsights />
+        <SiteSpeedInsights />
       </body>
     </html>
   );

@@ -32,7 +32,15 @@ const imageUrl = (width: number) => `${IMAGE_BASE}/f_auto,q_auto,w_${width}/${IM
 const IMAGE_SRCSET = [640, 960, 1344, 1672].map((w) => `${imageUrl(w)} ${w}w`).join(", ");
 
 /** Pages where an offer would get in the way (forms, signed-in areas). */
-const HIDDEN_ON = ["/sign-up", "/sign-in", "/account", "/dashboard", "/community"];
+const HIDDEN_ON = [
+  "/sign-up",
+  "/sign-in",
+  "/forgot-password",
+  "/reset-password",
+  "/account",
+  "/dashboard",
+  "/community",
+];
 
 export function HolidayOfferPopup() {
   const { locale } = useI18n();
