@@ -889,29 +889,29 @@ export default function ProjectDetails({
                   project.quickFacts.map((fact, index) => (
                     <li
                       key={index}
-                      className="flex justify-between border-b border-border/50 pb-2"
+                      className="flex justify-between gap-4 border-b border-border/50 pb-2"
                     >
-                      <span className="text-muted-foreground">
+                      <span className="max-w-[50%] shrink-0 text-muted-foreground">
                         {fact.label}
                       </span>
-                      <span className="font-medium text-foreground">
+                      <span className="min-w-0 break-words text-right font-medium text-foreground">
                         {fact.value}
                       </span>
                     </li>
                   ))
                 ) : (
                   <>
-                    <li className="flex justify-between border-b border-border/50 pb-2">
-                      <span className="text-muted-foreground">{d.location}</span>
-                      <span className="font-medium text-foreground">
+                    <li className="flex justify-between gap-4 border-b border-border/50 pb-2">
+                      <span className="max-w-[50%] shrink-0 text-muted-foreground">{d.location}</span>
+                      <span className="min-w-0 break-words text-right font-medium text-foreground">
                         {project.region}
                       </span>
                     </li>
-                    <li className="flex justify-between border-b border-border/50 pb-2">
-                      <span className="text-muted-foreground">
+                    <li className="flex justify-between gap-4 border-b border-border/50 pb-2">
+                      <span className="max-w-[50%] shrink-0 text-muted-foreground">
                         {d.availability}
                       </span>
-                      <span className="font-medium text-foreground">
+                      <span className="min-w-0 break-words text-right font-medium text-foreground">
                         {project.isForSale ? d.forSale : d.active}
                       </span>
                     </li>
