@@ -11,7 +11,14 @@
         "RESEND_FROM_EMAIL",
         "RESEND_TO_EMAIL",
         "NEXT_PUBLIC_NEON_AUTH_URL",
-        "REVALIDATE_SECRET"
+        "REVALIDATE_SECRET",
+        "NEON_STORAGE_ENDPOINT",
+        "NEON_STORAGE_REGION",
+        "NEON_STORAGE_BUCKET",
+        "NEON_STORAGE_ACCESS_KEY_ID",
+        "NEON_STORAGE_SECRET_ACCESS_KEY",
+        "CLOUDINARY_API_KEY",
+        "CLOUDINARY_API_SECRET"
       ],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },

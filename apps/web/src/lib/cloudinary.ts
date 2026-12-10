@@ -2,6 +2,10 @@
 // https://res.cloudinary.com/<cloud>/image/upload/v123/name.jpg
 //   -> https://res.cloudinary.com/<cloud>/image/upload/c_limit,w_900,q_auto,f_auto/v123/name.jpg
 
+export const CLOUD_NAME = "dfytfu2jq";
+/** Every image on a public listing is served from our own Cloudinary account. */
+export const CLOUDINARY_BASE = `https://res.cloudinary.com/${CLOUD_NAME}/`;
+
 const UPLOAD_SEGMENT = "/image/upload/";
 
 export function isCloudinaryImageUrl(url: string): boolean {

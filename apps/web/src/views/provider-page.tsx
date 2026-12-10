@@ -25,9 +25,12 @@ import {
   LISTING_TYPES,
   PROVIDER_TYPES,
   SUBMISSION_CATEGORIES,
+  fileCounts,
   formatPrice,
   type ReviewStatus,
 } from "@/lib/clientSpace";
+import { FileUpload } from "@/components/client-space/file-upload";
+import { useUploads } from "@/lib/useUploads";
 import { COMMODITIES, type CommodityKey } from "@/lib/projectCommodities";
 import { mono } from "@/lib/fonts";
 import { apiFetch, useMe, type Me } from "@/lib/useClientSpace";
@@ -222,6 +225,8 @@ type MySubmission = {
   askingPrice: string;
   currency: string;
   commissionPercent: string;
+  photoCount: number;
+  documentCount: number;
   createdAt: string;
   reviewNote: string | null;
   projectId: string | null;
@@ -285,7 +290,8 @@ function ProviderView({ isAdmin }: { isAdmin: boolean }) {
                   <div className="truncate text-sm font-bold text-white">{s.title}</div>
                   <div className={`mt-1 text-[11px] tracking-wider text-muted-foreground ${mono.className}`}>
                     {s.location}, {s.country} · {formatPrice(s.askingPrice, s.currency)} · {Number(s.commissionPercent)}%
-                    commission · submitted {formatDate(s.createdAt)}
+                    commission ·{" "}
+                    {(s.photoCount > 0 || s.documentCount > 0) && `${fileCounts(s.photoCount, s.documentCount)} · `}submitted {formatDate(s.createdAt)}
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
@@ -313,9 +319,16 @@ function SubmissionForm({ onDone, onCancel }: { onDone: () => void; onCancel?: (
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [category, setCategory] = useState("mineral_property");
+  const photos = useUploads("photo");
+  const documents = useUploads("document");
+  const uploading = photos.busy || documents.busy;
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (uploading) return void toast.error("Please wait until all files are uploaded.");
+    if (photos.failed || documents.failed) {
+      return void toast.error("Some files didn't upload. Try them again or remove them.");
+    }
     const f = new FormData(e.currentTarget);
     const body: Record<string, unknown> = Object.fromEntries(
       [
@@ -331,11 +344,12 @@ function SubmissionForm({ onDone, onCancel }: { onDone: () => void; onCancel?: (
         "askingPrice",
         "currency",
         "commissionPercent",
-        "photoLinks",
         "documentLinks",
       ].map((k) => [k, f.get(k)])
     );
     body.commodities = category === "mineral_property" ? f.getAll("commodities") : [];
+    body.photoIds = photos.ids;
+    body.documentIds = documents.ids;
     setBusy(true);
     setErrors({});
     try {
@@ -351,20 +365,26 @@ function SubmissionForm({ onDone, onCancel }: { onDone: () => void; onCancel?: (
     }
   }
 
+  function cancel() {
+    photos.clear();
+    documents.clear();
+    onCancel?.();
+  }
+
   return (
     <Panel className="mb-8">
       <div className="mb-6 flex items-start justify-between gap-4">
         <SectionTitle>New property</SectionTitle>
         {onCancel && (
-          <button type="button" onClick={onCancel} className="text-muted-foreground hover:text-white" aria-label="Close">
+          <button type="button" onClick={cancel} className="text-muted-foreground hover:text-white" aria-label="Close">
             <X className="h-4 w-4" />
           </button>
         )}
       </div>
       <p className="mb-6 border-l-2 border-secondary pl-4 text-xs leading-relaxed text-muted-foreground">
         Buyers contact Adamson Geomatics, not you directly, so the title, location and description can&apos;t
-        include names, emails, phone numbers or links. Put links to photos and documents in their own fields below:
-        only our team sees them.
+        include names, emails, phone numbers or links. Add photos and documents at the bottom: our team reviews
+        them first, and documents are never published.
       </p>
       <form onSubmit={submit} className="space-y-5" noValidate>
         <Field id="sb-title" label="Title *" hint="e.g. Silver Sage Gold Placer Claim - Humboldt County, Nevada" error={errors.title}>
@@ -453,19 +473,33 @@ function SubmissionForm({ onDone, onCancel }: { onDone: () => void; onCancel?: (
           through us. It is never shown on the listing.
         </p>
 
-        <Field id="sb-photos" label="Photo links" hint="Google Drive, Dropbox or similar. Only our team sees them." error={errors.photoLinks}>
-          <Textarea id="sb-photos" name="photoLinks" rows={2} />
-        </Field>
-        <Field id="sb-docs" label="Document links" hint="Reports, maps, title documents. Only our team sees them." error={errors.documentLinks}>
+        <FileUpload
+          kind="photo"
+          label="Photos"
+          hint="JPG, PNG or WebP. Large photos are made smaller automatically. Our team chooses which ones appear on the listing."
+          uploads={photos}
+        />
+        <FileUpload
+          kind="document"
+          label="Documents"
+          hint="Reports, maps, titles: PDF, Word, Excel, KMZ or KML, or a ZIP with your shapefile. 10 MB each. Only our team sees them."
+          uploads={documents}
+        />
+        <Field
+          id="sb-docs"
+          label="Links to larger files"
+          hint="For files over 10 MB: Google Drive, Dropbox or similar. Only our team sees them."
+          error={errors.documentLinks}
+        >
           <Textarea id="sb-docs" name="documentLinks" rows={2} />
         </Field>
 
         <div className="flex flex-wrap gap-3">
-          <button type="submit" className={btnPrimary} disabled={busy}>
-            <Send className="h-4 w-4" /> {busy ? "Submitting..." : "Submit for review"}
+          <button type="submit" className={btnPrimary} disabled={busy || uploading}>
+            <Send className="h-4 w-4" /> {busy ? "Submitting..." : uploading ? "Uploading files..." : "Submit for review"}
           </button>
           {onCancel && (
-            <button type="button" className={btnSecondary} onClick={onCancel}>
+            <button type="button" className={btnSecondary} onClick={cancel}>
               Cancel
             </button>
           )}

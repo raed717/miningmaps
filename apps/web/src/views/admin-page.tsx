@@ -19,6 +19,7 @@ import {
   btnSecondary,
   formatDate,
 } from "@/components/client-space/ui";
+import { SubmissionFiles } from "@/components/client-space/submission-files";
 import {
   LISTING_TYPES,
   PROVIDER_TYPES,
@@ -271,6 +272,8 @@ type Submission = {
   commissionPercent: string;
   photoLinks: string | null;
   documentLinks: string | null;
+  photoCount: number;
+  documentCount: number;
   createdAt: string;
   reviewedAt: string | null;
   reviewNote: string | null;
@@ -313,6 +316,7 @@ function SubmissionCard({ s, onChange }: { s: Submission; onChange: () => void }
   const [title, setTitle] = useState(s.title);
   const [summary, setSummary] = useState(() => suggestSummary(s.description));
   const [image, setImage] = useState("");
+  const [photoIds, setPhotoIds] = useState<string[]>([]);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -376,8 +380,8 @@ function SubmissionCard({ s, onChange }: { s: Submission; onChange: () => void }
         <Detail label="Claims">{s.claimNumbers}</Detail>
         <Detail label="Size">{s.area}</Detail>
         <Detail label="Description">{s.description}</Detail>
-        <Detail label="Photos">{s.photoLinks && <Links text={s.photoLinks} />}</Detail>
-        <Detail label="Documents">{s.documentLinks && <Links text={s.documentLinks} />}</Detail>
+        <Detail label="Photo links">{s.photoLinks && <Links text={s.photoLinks} />}</Detail>
+        <Detail label="File links">{s.documentLinks && <Links text={s.documentLinks} />}</Detail>
         {s.status !== "pending" && (
           <>
             <Detail label="Reviewed">{`${formatDate(s.reviewedAt)}${s.reviewedBy ? ` by ${s.reviewedBy}` : ""}`}</Detail>
@@ -392,6 +396,15 @@ function SubmissionCard({ s, onChange }: { s: Submission; onChange: () => void }
           </>
         )}
       </dl>
+
+      <SubmissionFiles
+        submissionId={s.id}
+        photoCount={s.photoCount}
+        documentCount={s.documentCount}
+        picking={s.status === "pending" && mode === "approve"}
+        selected={photoIds}
+        onSelect={setPhotoIds}
+      />
 
       {s.status === "pending" && mode === "view" && (
         <div className="mt-5 flex flex-wrap gap-3 border-t border-border pt-5">
@@ -427,13 +440,19 @@ function SubmissionCard({ s, onChange }: { s: Submission; onChange: () => void }
           <Field id={`sum-${s.id}`} label="Card summary *" hint="2-3 sentences shown on cards and in search results.">
             <Textarea id={`sum-${s.id}`} rows={3} value={summary} onChange={(e) => setSummary(e.target.value)} />
           </Field>
-          <Field
-            id={`img-${s.id}`}
-            label="Card image URL *"
-            hint="Copy the provider's photos to Cloudinary first (never link the provider's site); res.cloudinary.com/dfytfu2jq/… only."
-          >
-            <Input id={`img-${s.id}`} value={image} onChange={(e) => setImage(e.target.value)} placeholder="https://res.cloudinary.com/dfytfu2jq/image/upload/…" />
-          </Field>
+          {photoIds.length > 0 ? (
+            <p className="text-xs text-muted-foreground">
+              {photoIds.length === 1 ? "1 photo" : `${photoIds.length} photos`} will be published (chosen above).
+            </p>
+          ) : (
+            <Field
+              id={`img-${s.id}`}
+              label="Card image URL *"
+              hint="No uploaded photo is chosen, so copy an image to Cloudinary first and paste its address; res.cloudinary.com/dfytfu2jq/… only."
+            >
+              <Input id={`img-${s.id}`} value={image} onChange={(e) => setImage(e.target.value)} placeholder="https://res.cloudinary.com/dfytfu2jq/image/upload/…" />
+            </Field>
+          )}
           <Field id={`anote-${s.id}`} label="Note to the provider (optional)">
             <Textarea id={`anote-${s.id}`} rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
           </Field>
@@ -441,8 +460,8 @@ function SubmissionCard({ s, onChange }: { s: Submission; onChange: () => void }
             <button
               type="button"
               className={btnPrimary}
-              disabled={busy || !projectId || !title || !summary || !image}
-              onClick={() => send({ action: "approve", projectId, title, summary, image, note }, `Published as ${projectId}`)}
+              disabled={busy || !projectId || !title || !summary || (!photoIds.length && !image)}
+              onClick={() => send({ action: "approve", projectId, title, summary, photoIds, image: image || undefined, note }, `Published as ${projectId}`)}
             >
               <Check className="h-4 w-4" /> {busy ? "Publishing..." : "Publish listing"}
             </button>

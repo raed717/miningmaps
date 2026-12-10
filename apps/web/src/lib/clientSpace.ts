@@ -41,6 +41,63 @@ export const CURRENCIES = ["USD", "CAD", "EUR", "AUD", "GBP"] as const;
 export const STATUSES = ["pending", "approved", "rejected"] as const;
 export type ReviewStatus = (typeof STATUSES)[number];
 
+// ---- uploaded files (migration 051). Photos are re-encoded as JPEG in the browser (src/lib/compressPhoto.ts).
+export const MAX_PHOTOS = 10;
+export const MAX_DOCUMENTS = 5;
+export const MAX_PHOTO_BYTES = 3 * 1024 * 1024;
+export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
+
+export type FileKind = "photo" | "document";
+
+/** Accepted documents by extension. The content type always comes from here, never from the browser. */
+export const DOCUMENT_TYPES: Record<string, string> = {
+  pdf: "application/pdf",
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xls: "application/vnd.ms-excel",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  kmz: "application/vnd.google-earth.kmz",
+  kml: "application/vnd.google-earth.kml+xml",
+  zip: "application/zip", // shapefiles: .shp, .dbf, .shx and .prj together
+};
+
+export function fileExtensionOf(name: string) {
+  return /\.([a-z0-9]+)$/i.exec(name.trim())?.[1].toLowerCase() ?? "";
+}
+
+export function formatBytes(bytes: number) {
+  return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1).replace(".0", "")} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+/** "4 photos, 1 document"; empty when there are no files. */
+export function fileCounts(photos: number, documents: number) {
+  const part = (n: number, word: string) => (n ? [`${n} ${word}${n === 1 ? "" : "s"}`] : []);
+  return [...part(photos, "photo"), ...part(documents, "document")].join(", ");
+}
+
+/** Why a file can't be uploaded, or null. Checked in the browser and again on the server. */
+export function fileProblem(kind: FileKind, name: string, size: number): string | null {
+  if (size <= 0) return "The file is empty";
+  if (kind === "photo") return size > MAX_PHOTO_BYTES ? `Photos can be ${formatBytes(MAX_PHOTO_BYTES)} at most` : null;
+  if (!DOCUMENT_TYPES[fileExtensionOf(name)]) {
+    return "Use PDF, Word, Excel, KMZ, KML, or a ZIP with your shapefile";
+  }
+  return size > MAX_DOCUMENT_BYTES ? `Documents can be ${formatBytes(MAX_DOCUMENT_BYTES)} at most` : null;
+}
+
+export const uploadRequestSchema = z.object({
+  kind: z.enum(["photo", "document"]),
+  name: z.string().trim().min(1).max(200),
+  size: z.number().int().positive(),
+});
+
+const fileIds = (max: number, what: string) =>
+  z
+    .array(z.uuid())
+    .max(max, `You can add up to ${max} ${what}`)
+    .default([])
+    .transform((ids) => Array.from(new Set(ids)));
+
 const keys = <T extends Record<string, unknown>>(o: T) => Object.keys(o) as [keyof T & string, ...(keyof T & string)[]];
 const commodityKeys = Object.keys(COMMODITIES) as [CommodityKey, ...CommodityKey[]];
 
@@ -70,7 +127,7 @@ const publicText = (label: string, min: number, max: number) =>
       if (found)
         ctx.addIssue({
           code: "custom",
-          message: `${label} contains ${found}. Contact details and links can't appear on a listing (buyers go through us); put links in the photo or document fields.`,
+          message: `${label} contains ${found}. Contact details and links can't appear on a listing (buyers go through us); put links in the links field at the bottom.`,
         });
     });
 
@@ -122,6 +179,8 @@ export const submissionSchema = z.object({
   ),
   photoLinks: optionalText(2000),
   documentLinks: optionalText(2000),
+  photoIds: fileIds(MAX_PHOTOS, "photos"),
+  documentIds: fileIds(MAX_DOCUMENTS, "documents"),
 });
 export type SubmissionInput = z.input<typeof submissionSchema>;
 

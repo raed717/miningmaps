@@ -35,7 +35,7 @@ export function suggestSummary(description: string): string {
   return sentence > 120 ? cut.slice(0, sentence + 1) : cut.slice(0, cut.lastIndexOf(" ")) + "…";
 }
 
-export function buildListing(s: SubmissionRow, opts: { title: string; summary: string; approvedBy: string }) {
+export function buildListing(s: SubmissionRow, opts: { title: string; summary: string; photos: string[]; approvedBy: string }) {
   const price = formatPrice(s.asking_price, s.currency);
   const region = `${s.location}, ${s.country}`;
   const categoryLabel = SUBMISSION_CATEGORIES[s.category].replace(/ \(.*\)$/, "");
@@ -47,6 +47,16 @@ export function buildListing(s: SubmissionRow, opts: { title: string; summary: s
 
   const sections = [
     ...paragraphs.map((content, i) => ({ type: "paragraph", ...(i === 0 ? { heading: "Overview" } : {}), content })),
+    // The first photo is also the card image at the top of the page, so a single photo needs no gallery.
+    ...(opts.photos.length > 1
+      ? [
+          {
+            type: "ImageGallery",
+            heading: "Photos",
+            images: opts.photos.map((src, i) => ({ src, alt: `${opts.title} - photo ${i + 1}` })),
+          },
+        ]
+      : []),
     {
       type: "paragraph",
       heading: "Acquisition Terms",
@@ -67,7 +77,7 @@ export function buildListing(s: SubmissionRow, opts: { title: string; summary: s
   const privateContact = [
     `Provider (website account): ${s.provider_name ?? "?"} <${s.provider_email ?? "?"}>.`,
     `Commission offered: ${Number(s.commission_percent)}% if sold. Asking ${price}.`,
-    `Submission #${s.id}, approved ${new Date().toISOString().slice(0, 10)} by ${opts.approvedBy}.`,
+    `Submission #${s.id}, approved ${new Date().toISOString().slice(0, 10)} by ${opts.approvedBy}. Uploaded files: see the submission on /admin.`,
     s.photo_links ? `Photos: ${s.photo_links}` : null,
     s.document_links ? `Documents: ${s.document_links}` : null,
     "Keep the provider's name and contact details off the public listing.",

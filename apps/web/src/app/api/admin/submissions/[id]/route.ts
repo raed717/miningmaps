@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { authorize, readJson } from "@/lib/rolesServer";
-import { PROJECT_ID_PATTERN, findContactDetails } from "@/lib/clientSpace";
+import { MAX_PHOTOS, PROJECT_ID_PATTERN, findContactDetails } from "@/lib/clientSpace";
 import { buildListing, type SubmissionRow } from "@/lib/submissionToProject";
+import { CLOUDINARY_BASE } from "@/lib/cloudinary";
+import { PublishPhotosError, publishPhotos } from "@/lib/publishPhotos";
 import { revalidateProjectPages } from "@/lib/revalidateProjects";
+import { getStorage, signDownload } from "@/lib/storage";
 
-const CLOUDINARY = "https://res.cloudinary.com/dfytfu2jq/";
+// Publishing copies up to 10 photos to Cloudinary first.
+export const maxDuration = 60;
 
 const publicField = (label: string, max: number) =>
   z
@@ -21,20 +25,57 @@ const schema = z.discriminatedUnion("action", [
     projectId: z.string().trim().toLowerCase().regex(PROJECT_ID_PATTERN, "Project id must look like bc-244"),
     title: publicField("Title", 200),
     summary: publicField("Summary", 600),
-    // Required: a listing without a card image shows a broken image on its page and cards.
+    // The uploaded photos to publish; the first one is the card image.
+    photoIds: z.array(z.uuid()).max(MAX_PHOTOS).default([]),
+    // Card image for a submission without uploaded photos.
     image: z
-      .string({ message: "A card image is required" })
+      .string()
       .trim()
-      .min(1, "A card image is required")
-      .refine((v) => v.startsWith(CLOUDINARY), "The image must be on our Cloudinary (res.cloudinary.com/dfytfu2jq)"),
+      .refine((v) => !v || v.startsWith(CLOUDINARY_BASE), "The image must be on our Cloudinary (res.cloudinary.com/dfytfu2jq)")
+      .optional(),
     note: z.string().trim().max(2000).optional(),
   }),
   z.object({ action: z.literal("reject"), note: z.string().trim().min(1, "Say why, for the provider").max(2000) }),
 ]);
 
+/** The submission's uploaded files, with links that work for an hour. */
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const caller = await authorize(request, ["admin"]);
+  if (caller instanceof NextResponse) return caller;
+  const { id } = await params;
+  if (!/^\d+$/.test(id)) return NextResponse.json({ error: "Invalid id" }, { status: 400 });
+  const storage = getStorage();
+  if (!storage) return NextResponse.json({ error: "File storage isn't set up." }, { status: 503 });
+
+  const rows = (await caller.sql`
+    SELECT id, kind, object_key, file_name, content_type, size_bytes FROM submission_files
+    WHERE submission_id = ${id} ORDER BY kind DESC, position`) as {
+    id: string;
+    kind: "photo" | "document";
+    object_key: string;
+    file_name: string;
+    content_type: string;
+    size_bytes: number;
+  }[];
+  const files = await Promise.all(
+    rows.map(async (f) => ({
+      id: f.id,
+      kind: f.kind,
+      name: f.file_name,
+      size: f.size_bytes,
+      url: await signDownload(
+        storage,
+        f.object_key,
+        f.kind === "photo" ? {} : { fileName: f.file_name, inline: f.content_type === "application/pdf" }
+      ),
+    }))
+  );
+  return NextResponse.json({ files }, { headers: { "Cache-Control": "no-store" } });
+}
+
 /**
  * Reject a pending submission, or approve it: the listing is published (for sale, English, with the
- * admin's title, summary and required card image) and the submission records the new project id.
+ * admin's title and summary, and the chosen photos copied to Cloudinary) and the submission records the new project id.
  */
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const caller = await authorize(request, ["admin"]);
@@ -74,9 +115,21 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const taken = await sql`SELECT 1 FROM projects WHERE id = ${input.projectId}`;
   if (taken.length) return NextResponse.json({ error: `${input.projectId} is already used` }, { status: 409 });
 
+  // A listing without a card image shows a broken image on its page and cards.
+  const photoIds = Array.from(new Set(input.photoIds));
+  if (!photoIds.length && !input.image) return NextResponse.json({ error: "A card image is required" }, { status: 400 });
+  let photos: string[];
+  try {
+    photos = photoIds.length ? await publishPhotos(sql, id, photoIds) : [input.image!];
+  } catch (error) {
+    if (!(error instanceof PublishPhotosError)) throw error;
+    return NextResponse.json({ error: error.message }, { status: 502 });
+  }
+
   const listing = buildListing(submission, {
     title: input.title,
     summary: input.summary,
+    photos,
     approvedBy: user.email ?? user.id,
   });
 
@@ -88,7 +141,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
          contact_email, tags, sub_project_ids, quick_facts, sections, translations, commodities, sort_order,
          "privateContact")
       SELECT ${input.projectId}, 'project', ${submission.category}, ${listing.title}, ${listing.summary},
-             ${listing.region}, ${input.image}, ${submission.latitude}, ${submission.longitude}, true,
+             ${listing.region}, ${photos[0]}, ${submission.latitude}, ${submission.longitude}, true,
              to_char(now(), 'YYYY-MM-DD'), 'Adamson Geomatics', 'chris@miningpropertymaps.com',
              ${JSON.stringify(listing.tags)}::jsonb, '[]'::jsonb, ${JSON.stringify(listing.quickFacts)}::jsonb,
              ${JSON.stringify(listing.sections)}::jsonb, '{}'::jsonb, ${submission.commodities}::text[],
