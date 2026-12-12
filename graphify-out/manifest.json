@@ -65,8 +65,8 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/projects/[id]/project-view.tsx": {
-    "mtime": 1796632105.5902727,
-    "ast_hash": "5be1be2d796e331e01c31effff142b8b",
+    "mtime": 1796914792.8325455,
+    "ast_hash": "0a52ca78cb87c18ec9af3367b6d25177",
     "semantic_hash": ""
   },
   "apps/web/src/components/ContactForm.tsx": {
@@ -265,8 +265,8 @@
     "semantic_hash": "8190f94984f9b4391f3f625cee26ff85"
   },
   "apps/web/src/views/about-page.tsx": {
-    "mtime": 1793196161.0830696,
-    "ast_hash": "78c1e5c71e74b0846a1157c465fad939",
+    "mtime": 1797068046.8614166,
+    "ast_hash": "c6de890a1dc216efa7cc516b4b9a8368",
     "semantic_hash": ""
   },
   "apps/web/src/views/contact-page.tsx": {
@@ -395,8 +395,8 @@
     "semantic_hash": "ff5ccff88485658260173dff9f0fe74b"
   },
   "CLAUDE.md": {
-    "mtime": 1796899910.458393,
-    "ast_hash": "38bf2b3f19858dac9c9355abf72e6b01",
+    "mtime": 1797075509.9912305,
+    "ast_hash": "75f97ee151ba6cc1b9adeb819af3e98a",
     "semantic_hash": ""
   },
   "DESIGN_SYSTEM.md": {
@@ -1410,8 +1410,8 @@
     "semantic_hash": ""
   },
   "apps/web/src/lib/i18n/translations/about.ts": {
-    "mtime": 1793196029.185226,
-    "ast_hash": "871008255c578461bfbba4a4125c3dfe",
+    "mtime": 1797067852.7216074,
+    "ast_hash": "623102dd439ae7f5b86a04f163ae053c",
     "semantic_hash": ""
   },
   "apps/web/src/lib/i18n/translations/contact.ts": {
@@ -1440,8 +1440,8 @@
     "semantic_hash": ""
   },
   "apps/web/src/lib/i18n/types.ts": {
-    "mtime": 1796632106.9421146,
-    "ast_hash": "1e120ee5c6f49b4a79590163c7f8bd2f",
+    "mtime": 1797067852.7202768,
+    "ast_hash": "cc7e46d9e3c285429a87c245d2e3f277",
     "semantic_hash": ""
   },
   "apps/web/src/lib/projectTags.ts": {
@@ -1670,8 +1670,8 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/api/admin/submissions/route.ts": {
-    "mtime": 1796898823.9229949,
-    "ast_hash": "f05ad26f532114a5cc01deaedf0a8381",
+    "mtime": 1797075126.0006788,
+    "ast_hash": "7834c6941a816fbd1a5ab8fe2f358bdc",
     "semantic_hash": ""
   },
   "apps/web/src/app/api/admin/users/[id]/route.ts": {
@@ -1695,8 +1695,8 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/api/submissions/route.ts": {
-    "mtime": 1796899488.6063054,
-    "ast_hash": "36c9ce94698704121369fb9770570086",
+    "mtime": 1797075120.987198,
+    "ast_hash": "fc0834575cb92105d1d560dfff29fb2c",
     "semantic_hash": ""
   },
   "apps/web/src/components/auth-shell.tsx": {
@@ -1720,8 +1720,8 @@
     "semantic_hash": ""
   },
   "apps/web/src/lib/clientSpace.ts": {
-    "mtime": 1796899488.5989347,
-    "ast_hash": "cebd43705278a7485734a9eb6e3650e8",
+    "mtime": 1797075290.6994164,
+    "ast_hash": "b7abd8faacd94ac29931780eb2977883",
     "semantic_hash": ""
   },
   "apps/web/src/lib/revalidateProjects.ts": {
@@ -1735,8 +1735,8 @@
     "semantic_hash": ""
   },
   "apps/web/src/lib/submissionToProject.ts": {
-    "mtime": 1796898823.9240062,
-    "ast_hash": "ec1052a82245334e145f237c693a7a95",
+    "mtime": 1797075149.5746965,
+    "ast_hash": "c2dd5de7aadea1b1e37174765d9914e4",
     "semantic_hash": ""
   },
   "apps/web/src/lib/useClientSpace.ts": {
@@ -1745,8 +1745,8 @@
     "semantic_hash": ""
   },
   "apps/web/src/views/admin-page.tsx": {
-    "mtime": 1796898920.0809474,
-    "ast_hash": "004b318bb2c9eeb2808c669a630ae048",
+    "mtime": 1797075136.5672445,
+    "ast_hash": "3136f4fbbc17c8f13570c2092fb97610",
     "semantic_hash": ""
   },
   "apps/web/src/views/password-reset-page.tsx": {
@@ -1755,8 +1755,8 @@
     "semantic_hash": ""
   },
   "apps/web/src/views/provider-page.tsx": {
-    "mtime": 1796899496.2581244,
-    "ast_hash": "65e96f0d6af3ef94d902cf7bac2ee534",
+    "mtime": 1797075221.9995985,
+    "ast_hash": "74816028305f39a7099cc62b564673c0",
     "semantic_hash": ""
   },
   ".claude/skills/add-listing/SKILL.md": {

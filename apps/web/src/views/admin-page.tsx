@@ -25,6 +25,8 @@ import {
   PROVIDER_TYPES,
   ROLES,
   SUBMISSION_CATEGORIES,
+  commissionShare,
+  formatCommission,
   formatPrice,
   type ListingType,
   type ProviderType,
@@ -269,7 +271,10 @@ type Submission = {
   description: string;
   askingPrice: string;
   currency: string;
-  commissionPercent: string;
+  commissionPercent: string | null;
+  commissionType: string;
+  commissionAmount: string | null;
+  otherCommodities: string | null;
   photoLinks: string | null;
   documentLinks: string | null;
   photoCount: number;
@@ -362,8 +367,8 @@ function SubmissionCard({ s, onChange }: { s: Submission; onChange: () => void }
       <div className="mb-4 grid gap-px border border-border bg-border sm:grid-cols-3">
         {[
           ["Asking price", formatPrice(s.askingPrice, s.currency)],
-          ["Commission offered", `${Number(s.commissionPercent)}%`],
-          ["Our share if sold", formatPrice((Number(s.askingPrice) * Number(s.commissionPercent)) / 100, s.currency)],
+          ["Commission offered", formatCommission(s, s.currency)],
+          ["Our share if sold", formatPrice(commissionShare(s, s.askingPrice), s.currency)],
         ].map(([k, v]) => (
           <div key={k} className="bg-background px-4 py-3">
             <div className={`text-[10px] uppercase tracking-[0.2em] text-muted-foreground ${mono.className}`}>{k}</div>
@@ -375,6 +380,7 @@ function SubmissionCard({ s, onChange }: { s: Submission; onChange: () => void }
       <dl>
         <Detail label="Type">{SUBMISSION_CATEGORIES[s.category]}</Detail>
         <Detail label="Commodities">{s.commodities.join(", ")}</Detail>
+        <Detail label="Other commodities">{s.otherCommodities}</Detail>
         <Detail label="Location">{`${s.location}, ${s.country}`}</Detail>
         <Detail label="Coordinates">{s.latitude !== null && s.longitude !== null ? `${s.latitude}, ${s.longitude}` : null}</Detail>
         <Detail label="Claims">{s.claimNumbers}</Detail>

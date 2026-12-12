@@ -28,6 +28,7 @@ export const aboutTranslations: Record<Locale, AboutTranslation> = {
     insurance: {
       sectionTitle: "INSURANCE_&_LIABILITY_COVERAGE",
       statusBadge: "ACTIVE & VERIFIED",
+      businessLicence: { label: "Business licence", text: "Licensed by the City of Surrey, British Columbia." },
       intro: {
         prefix: "Adamson Geomatics Ltd maintains comprehensive commercial and professional liability insurance underwritten ",
         lloydsText: "100% by Lloyd's of London Underwriters",
@@ -235,6 +236,7 @@ export const aboutTranslations: Record<Locale, AboutTranslation> = {
     insurance: {
       sectionTitle: "COBERTURA_DE_SEGURO_Y_RESPONSABILIDAD",
       statusBadge: "ACTIVO Y VERIFICADO",
+      businessLicence: { label: "Licencia comercial", text: "Con licencia comercial de la Ciudad de Surrey, Columbia Británica." },
       intro: {
         prefix: "Adamson Geomatics Ltd cuenta con una póliza integral de seguro de responsabilidad comercial y profesional suscrita al ",
         lloydsText: "100% por los aseguradores de Lloyd's de Londres",
@@ -442,6 +444,7 @@ export const aboutTranslations: Record<Locale, AboutTranslation> = {
     insurance: {
       sectionTitle: "ASSURANCE_ET_COUVERTURE_DE_RESPONSABILITÉ",
       statusBadge: "ACTIF ET VÉRIFIÉ",
+      businessLicence: { label: "Permis d'exploitation", text: "Titulaire d'un permis d'exploitation de la Ville de Surrey, Colombie-Britannique." },
       intro: {
         prefix: "Adamson Geomatics Ltd dispose d'une couverture complète d'assurance responsabilité civile commerciale et professionnelle souscrite à ",
         lloydsText: "100 % par les souscripteurs du Lloyd's de Londres",

@@ -1,7 +1,7 @@
 // Builds the public listing for an approved provider submission (server-only).
 // English only: es/fr fall back to English until the listing is translated (projects.translations).
 // Provider identity and commission go only into "privateContact", never into public fields.
-import { SUBMISSION_CATEGORIES, formatPrice, type SubmissionCategory } from "@/lib/clientSpace";
+import { SUBMISSION_CATEGORIES, formatCommission, formatPrice, type SubmissionCategory } from "@/lib/clientSpace";
 
 export type SubmissionRow = {
   id: string;
@@ -17,7 +17,11 @@ export type SubmissionRow = {
   description: string;
   asking_price: string;
   currency: string;
-  commission_percent: string;
+  commission_percent: string | null;
+  // Added by migration 056 (absent on rows read before it runs: treated as a percentage).
+  commission_type?: string | null;
+  commission_amount?: string | null;
+  other_commodities?: string | null;
   photo_links: string | null;
   document_links: string | null;
   provider_name: string | null;
@@ -67,6 +71,7 @@ export function buildListing(s: SubmissionRow, opts: { title: string; summary: s
   const quickFacts = [
     { label: "Type", value: categoryLabel },
     { label: "Location", value: region },
+    ...(s.other_commodities ? [{ label: "Other Commodities", value: s.other_commodities }] : []),
     ...(s.claim_numbers ? [{ label: "Claims / Titles", value: s.claim_numbers }] : []),
     ...(s.area ? [{ label: "Size", value: s.area }] : []),
     { label: "Price", value: price },
@@ -76,7 +81,10 @@ export function buildListing(s: SubmissionRow, opts: { title: string; summary: s
 
   const privateContact = [
     `Provider (website account): ${s.provider_name ?? "?"} <${s.provider_email ?? "?"}>.`,
-    `Commission offered: ${Number(s.commission_percent)}% if sold. Asking ${price}.`,
+    `Commission offered: ${formatCommission(
+      { commissionType: s.commission_type, commissionPercent: s.commission_percent, commissionAmount: s.commission_amount },
+      s.currency
+    )} if sold. Asking ${price}.`,
     `Submission #${s.id}, approved ${new Date().toISOString().slice(0, 10)} by ${opts.approvedBy}. Uploaded files: see the submission on /admin.`,
     s.photo_links ? `Photos: ${s.photo_links}` : null,
     s.document_links ? `Documents: ${s.document_links}` : null,

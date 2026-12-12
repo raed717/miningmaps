@@ -21,17 +21,25 @@ import {
   formatDate,
 } from "@/components/client-space/ui";
 import {
+  COMMISSION_SUGGESTIONS,
+  COMMISSION_TYPES,
   CURRENCIES,
+  FORM_COMMODITY_ORDER,
   LISTING_TYPES,
+  LOW_PRICE_LIMIT,
+  LOW_PRICE_MAX_REFUSED_PERCENT,
   PROVIDER_TYPES,
   SUBMISSION_CATEGORIES,
   fileCounts,
+  formatCommission,
   formatPrice,
+  percentRefusedForPrice,
+  type CommissionType,
   type ReviewStatus,
 } from "@/lib/clientSpace";
 import { FileUpload } from "@/components/client-space/file-upload";
 import { useUploads } from "@/lib/useUploads";
-import { COMMODITIES, type CommodityKey } from "@/lib/projectCommodities";
+import { COMMODITIES } from "@/lib/projectCommodities";
 import { mono } from "@/lib/fonts";
 import { apiFetch, useMe, type Me } from "@/lib/useClientSpace";
 
@@ -224,7 +232,9 @@ type MySubmission = {
   country: string;
   askingPrice: string;
   currency: string;
-  commissionPercent: string;
+  commissionPercent: string | null;
+  commissionType: string;
+  commissionAmount: string | null;
   photoCount: number;
   documentCount: number;
   createdAt: string;
@@ -289,8 +299,8 @@ function ProviderView({ isAdmin }: { isAdmin: boolean }) {
                 <div className="min-w-0">
                   <div className="truncate text-sm font-bold text-white">{s.title}</div>
                   <div className={`mt-1 text-[11px] tracking-wider text-muted-foreground ${mono.className}`}>
-                    {s.location}, {s.country} · {formatPrice(s.askingPrice, s.currency)} · {Number(s.commissionPercent)}%
-                    commission ·{" "}
+                    {s.location}, {s.country} · {formatPrice(s.askingPrice, s.currency)} ·{" "}
+                    {formatCommission(s, s.currency)} commission ·{" "}
                     {(s.photoCount > 0 || s.documentCount > 0) && `${fileCounts(s.photoCount, s.documentCount)} · `}submitted {formatDate(s.createdAt)}
                   </div>
                 </div>
@@ -315,10 +325,28 @@ function ProviderView({ isAdmin }: { isAdmin: boolean }) {
   );
 }
 
+const chip =
+  "flex cursor-pointer items-center gap-2 border border-border bg-background/60 px-2.5 py-1.5 text-[11px] uppercase tracking-widest text-white has-[:checked]:border-primary has-[:checked]:bg-primary/10";
+
 function SubmissionForm({ onDone, onCancel }: { onDone: () => void; onCancel?: () => void }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [category, setCategory] = useState("mineral_property");
+  const [otherCommodity, setOtherCommodity] = useState(false);
+  const [askingPrice, setAskingPrice] = useState("");
+  const [currency, setCurrency] = useState<string>("USD");
+  const [commissionType, setCommissionType] = useState<CommissionType>("percent");
+  // A suggested rate ("5"), "other" (typed in), or "" (nothing chosen yet).
+  const [percentChoice, setPercentChoice] = useState("");
+  const price = Number(askingPrice);
+
+  function changePrice(value: string) {
+    setAskingPrice(value);
+    // A suggestion that the new price no longer allows is unselected rather than left checked.
+    if (percentChoice && percentChoice !== "other" && percentRefusedForPrice(Number(percentChoice), Number(value))) {
+      setPercentChoice("");
+    }
+  }
   const photos = useUploads("photo");
   const documents = useUploads("document");
   const uploading = photos.busy || documents.busy;
@@ -343,11 +371,14 @@ function SubmissionForm({ onDone, onCancel }: { onDone: () => void; onCancel?: (
         "description",
         "askingPrice",
         "currency",
-        "commissionPercent",
+        "commissionAmount",
         "documentLinks",
       ].map((k) => [k, f.get(k)])
     );
     body.commodities = category === "mineral_property" ? f.getAll("commodities") : [];
+    body.otherCommodities = category === "mineral_property" && otherCommodity ? f.get("otherCommodities") : null;
+    body.commissionType = commissionType;
+    body.commissionPercent = percentChoice === "other" ? f.get("commissionPercentOther") : percentChoice;
     body.photoIds = photos.ids;
     body.documentIds = documents.ids;
     setBusy(true);
@@ -410,16 +441,32 @@ function SubmissionForm({ onDone, onCancel }: { onDone: () => void; onCancel?: (
           <fieldset className="space-y-2">
             <legend className="mb-1.5 text-sm font-medium">Commodities (main one first)</legend>
             <div className="flex flex-wrap gap-2">
-              {(Object.keys(COMMODITIES) as CommodityKey[]).map((k) => (
-                <label
-                  key={k}
-                  className="flex cursor-pointer items-center gap-2 border border-border bg-background/60 px-2.5 py-1.5 text-[11px] uppercase tracking-widest text-white has-[:checked]:border-primary has-[:checked]:bg-primary/10"
-                >
+              {FORM_COMMODITY_ORDER.map((k) => (
+                <label key={k} className={chip}>
                   <input type="checkbox" name="commodities" value={k} className="h-3.5 w-3.5 accent-primary" />
                   {COMMODITIES[k].label.en}
                 </label>
               ))}
+              <label className={chip}>
+                <input
+                  type="checkbox"
+                  checked={otherCommodity}
+                  onChange={(e) => setOtherCommodity(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-primary"
+                />
+                Other
+              </label>
             </div>
+            {otherCommodity && (
+              <Field
+                id="sb-other-commodities"
+                label="Other commodities"
+                hint="e.g. graphite, gypsum, garnet"
+                error={errors.otherCommodities}
+              >
+                <Input id="sb-other-commodities" name="otherCommodities" maxLength={200} />
+              </Field>
+            )}
           </fieldset>
         )}
 
@@ -451,12 +498,20 @@ function SubmissionForm({ onDone, onCancel }: { onDone: () => void; onCancel?: (
           <Textarea id="sb-description" name="description" rows={8} required />
         </Field>
 
-        <div className="grid gap-5 sm:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2">
           <Field id="sb-price" label="Asking price *" error={errors.askingPrice}>
-            <Input id="sb-price" name="askingPrice" inputMode="decimal" required placeholder="12000" />
+            <Input
+              id="sb-price"
+              name="askingPrice"
+              inputMode="decimal"
+              required
+              placeholder="12000"
+              value={askingPrice}
+              onChange={(e) => changePrice(e.target.value)}
+            />
           </Field>
           <Field id="sb-currency" label="Currency *" error={errors.currency}>
-            <Select id="sb-currency" name="currency" defaultValue="USD">
+            <Select id="sb-currency" name="currency" value={currency} onChange={(e) => setCurrency(e.target.value)}>
               {CURRENCIES.map((c) => (
                 <option key={c} value={c}>
                   {c}
@@ -464,14 +519,100 @@ function SubmissionForm({ onDone, onCancel }: { onDone: () => void; onCancel?: (
               ))}
             </Select>
           </Field>
-          <Field id="sb-commission" label="Commission offered (%) *" error={errors.commissionPercent}>
-            <Input id="sb-commission" name="commissionPercent" inputMode="decimal" required placeholder="5" />
-          </Field>
         </div>
-        <p className="-mt-2 text-[11px] leading-relaxed text-muted-foreground">
-          The commission is the percentage of the sale price you offer Adamson Geomatics if this property sells
-          through us. It is never shown on the listing.
-        </p>
+
+        <fieldset className="space-y-3">
+          <legend className="mb-1.5 text-sm font-medium">Commission offered *</legend>
+          <div className="flex flex-wrap gap-2">
+            {(Object.keys(COMMISSION_TYPES) as CommissionType[]).map((t) => (
+              <label key={t} className={chip}>
+                <input
+                  type="radio"
+                  name="commissionType"
+                  value={t}
+                  checked={commissionType === t}
+                  onChange={() => setCommissionType(t)}
+                  className="h-3.5 w-3.5 accent-primary"
+                />
+                {COMMISSION_TYPES[t]}
+              </label>
+            ))}
+          </div>
+
+          {commissionType === "percent" ? (
+            <div className="space-y-2">
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Commission percentage">
+                {COMMISSION_SUGGESTIONS.map((p) => {
+                  const refused = percentRefusedForPrice(p, price);
+                  return (
+                    <label
+                      key={p}
+                      className={`${chip} ${refused ? "cursor-not-allowed opacity-40" : ""}`}
+                      title={refused ? `Only for asking prices of ${LOW_PRICE_LIMIT.toLocaleString("en-US")} or more` : undefined}
+                    >
+                      <input
+                        type="radio"
+                        name="commissionChoice"
+                        value={p}
+                        checked={percentChoice === String(p)}
+                        disabled={refused}
+                        onChange={() => setPercentChoice(String(p))}
+                        className="h-3.5 w-3.5 accent-primary"
+                      />
+                      {p}%
+                    </label>
+                  );
+                })}
+                <label className={chip}>
+                  <input
+                    type="radio"
+                    name="commissionChoice"
+                    value="other"
+                    checked={percentChoice === "other"}
+                    onChange={() => setPercentChoice("other")}
+                    className="h-3.5 w-3.5 accent-primary"
+                  />
+                  Other
+                </label>
+              </div>
+              {percentChoice === "other" && (
+                <div className="flex max-w-[12rem] items-center gap-2">
+                  <Input
+                    id="sb-commission-other"
+                    name="commissionPercentOther"
+                    inputMode="decimal"
+                    placeholder="e.g. 6 or 3.33"
+                    aria-label="Commission percentage"
+                    autoFocus
+                  />
+                  <span className="text-sm text-muted-foreground">%</span>
+                </div>
+              )}
+              {errors.commissionPercent ? (
+                <p className="text-[11px] leading-relaxed text-red-300">{errors.commissionPercent}</p>
+              ) : (
+                <p className="text-[11px] leading-relaxed text-muted-foreground">
+                  The percentage of the sale price you offer Adamson Geomatics if this property sells through us.
+                  Choose a suggestion, or Other to type your own (up to 2 decimals, e.g. 6 or 3.33). For asking prices
+                  under {LOW_PRICE_LIMIT.toLocaleString("en-US")}, it must be more than {LOW_PRICE_MAX_REFUSED_PERCENT}%.
+                  It is never shown on the listing.
+                </p>
+              )}
+            </div>
+          ) : (
+            <Field
+              id="sb-commission-amount"
+              label={`Commission amount (${currency})`}
+              hint="A fixed amount you pay Adamson Geomatics if this property sells through us, whatever the final price. It is never shown on the listing."
+              error={errors.commissionAmount}
+            >
+              <div className="flex max-w-xs items-center gap-2">
+                <Input id="sb-commission-amount" name="commissionAmount" inputMode="decimal" placeholder="e.g. 5000" />
+                <span className="text-sm text-muted-foreground">{currency}</span>
+              </div>
+            </Field>
+          )}
+        </fieldset>
 
         <FileUpload
           kind="photo"

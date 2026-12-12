@@ -28,6 +28,7 @@ export interface AboutTranslation {
   insurance: {
     sectionTitle: string;
     statusBadge: string;
+    businessLicence: { label: string; text: string };
     intro: {
       prefix: string;
       lloydsText: string;

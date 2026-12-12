@@ -12,7 +12,11 @@ export async function GET(request: NextRequest) {
   const submissions = await caller.sql`
     SELECT s.id, s.status, s.title, s.category, s.commodities, s.location, s.country, s.latitude, s.longitude,
            s.claim_numbers AS "claimNumbers", s.area, s.description, s.asking_price AS "askingPrice", s.currency,
-           s.commission_percent AS "commissionPercent", s.photo_links AS "photoLinks",
+           s.commission_percent AS "commissionPercent",
+           -- to_jsonb: works before migration 056 adds these columns.
+           COALESCE(to_jsonb(s) ->> 'commission_type', 'percent') AS "commissionType",
+           to_jsonb(s) ->> 'commission_amount' AS "commissionAmount",
+           to_jsonb(s) ->> 'other_commodities' AS "otherCommodities", s.photo_links AS "photoLinks",
            s.document_links AS "documentLinks",
            (SELECT count(*)::int FROM submission_files f WHERE f.submission_id = s.id AND f.kind = 'photo') AS "photoCount",
            (SELECT count(*)::int FROM submission_files f WHERE f.submission_id = s.id AND f.kind = 'document') AS "documentCount",

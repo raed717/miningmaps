@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authorize, notifyAdmins, readJson } from "@/lib/rolesServer";
-import { fileCounts, formatPrice, submissionSchema } from "@/lib/clientSpace";
+import { fileCounts, formatCommission, formatPrice, submissionSchema } from "@/lib/clientSpace";
 
 const PROVIDERS = ["provider", "admin"] as const;
 
@@ -13,6 +13,9 @@ export async function GET(request: NextRequest) {
   const submissions = await sql`
     SELECT id, status, title, category, commodities, location, country, asking_price AS "askingPrice", currency,
            commission_percent AS "commissionPercent",
+           -- to_jsonb: the list keeps working before migration 056 adds these columns.
+           COALESCE(to_jsonb(s) ->> 'commission_type', 'percent') AS "commissionType",
+           to_jsonb(s) ->> 'commission_amount' AS "commissionAmount",
            (SELECT count(*)::int FROM submission_files f WHERE f.submission_id = s.id AND f.kind = 'photo') AS "photoCount",
            (SELECT count(*)::int FROM submission_files f WHERE f.submission_id = s.id AND f.kind = 'document') AS "documentCount",
            created_at AS "createdAt", reviewed_at AS "reviewedAt",
@@ -53,11 +56,13 @@ export async function POST(request: NextRequest) {
     ), s AS (
       INSERT INTO project_submissions
         (provider_id, title, category, commodities, location, country, latitude, longitude, claim_numbers, area,
-         description, asking_price, currency, commission_percent, photo_links, document_links)
+         description, asking_price, currency, commission_type, commission_percent, commission_amount,
+         other_commodities, photo_links, document_links)
       SELECT ${user.id}::uuid, ${d.title}::text, ${d.category}::text, ${d.commodities}::text[], ${d.location}::text,
              ${d.country}::text, ${d.latitude}::float8, ${d.longitude}::float8, ${d.claimNumbers}::text,
              ${d.area}::text, ${d.description}::text, ${d.askingPrice}::numeric, ${d.currency}::text,
-             ${d.commissionPercent}::numeric, ${d.photoLinks}::text, ${d.documentLinks}::text
+             ${d.commissionType}::text, ${d.commissionPercent}::numeric, ${d.commissionAmount}::numeric,
+             ${d.otherCommodities}::text, ${d.photoLinks}::text, ${d.documentLinks}::text
       WHERE (SELECT count(*) FROM files) = (SELECT count(*) FROM wanted)
       RETURNING id
     ), attached AS (
@@ -74,7 +79,7 @@ export async function POST(request: NextRequest) {
   await notifyAdmins(`New property submitted for review: ${d.title}`, [
     `Provider: ${user.email ?? user.id}`,
     `Location: ${d.location}, ${d.country}`,
-    `Asking: ${formatPrice(d.askingPrice, d.currency)}; commission offered: ${d.commissionPercent}%`,
+    `Asking: ${formatPrice(d.askingPrice, d.currency)}; commission offered: ${formatCommission(d, d.currency)}`,
     `Files: ${fileCounts(d.photoIds.length, d.documentIds.length) || "none"}`,
     "",
     "Review it at https://www.miningpropertymaps.com/admin",

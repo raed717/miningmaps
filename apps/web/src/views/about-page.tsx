@@ -31,6 +31,10 @@ import { useI18n } from "@/lib/i18n/context";
 import { aboutTranslations } from "@/lib/i18n/translations/about";
 import type { Locale } from "@/lib/i18n/types";
 
+// City of Surrey business licence: the application was filed on 2026-12-09 and is still under
+// review. Set to true only once the City has issued the licence; until then the site must not claim it.
+const SURREY_LICENCE_ISSUED = false;
+
 const CERT_IMAGES = [
   "/images/general/certifications/jd uc25 plenary submission certificates 74_page-0001.jpg",
   "/images/general/certifications/esriVideoScreenshot.png",
@@ -200,6 +204,20 @@ export default function AboutPage({ locale: overrideLocale }: { locale?: Locale 
             </strong>
             {t.insurance.intro.suffix}
           </p>
+
+          {SURREY_LICENCE_ISSUED && (
+            <p className="mt-4 flex max-w-3xl items-start gap-3 text-sm leading-relaxed text-muted-foreground">
+              <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+              <span>
+                <span
+                  className={`mr-2 text-[10px] font-bold uppercase tracking-widest text-emerald-400 ${mono.className}`}
+                >
+                  {t.insurance.businessLicence.label}
+                </span>
+                <strong className="font-semibold text-foreground">{t.insurance.businessLicence.text}</strong>
+              </span>
+            </p>
+          )}
 
           {/* Quick Metrics Grid */}
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

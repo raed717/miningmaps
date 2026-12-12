@@ -38,6 +38,53 @@ export type SubmissionCategory = keyof typeof SUBMISSION_CATEGORIES;
 
 export const CURRENCIES = ["USD", "CAD", "EUR", "AUD", "GBP"] as const;
 
+/**
+ * Commodity checkboxes on the submission form, in Chris's order (2026-12-12): these first, then any other
+ * known commodity, then aggregate. The form adds an "Other" box after aggregate (free text, otherCommodities).
+ */
+const FORM_COMMODITIES_FIRST: CommodityKey[] = [
+  "gold", "silver", "copper", "tungsten", "antimony", "uranium", "cobalt", "platinum", "palladium",
+  "molybdenum", "rare_earths", "tin", "lithium", "zinc", "iron",
+];
+export const FORM_COMMODITY_ORDER: CommodityKey[] = [
+  ...FORM_COMMODITIES_FIRST,
+  ...(Object.keys(COMMODITIES) as CommodityKey[]).filter((k) => k !== "aggregate" && !FORM_COMMODITIES_FIRST.includes(k)),
+  "aggregate",
+];
+
+// ---- commission offered (migration 056): a percentage of the sale price, or a fixed amount in the
+// property's currency. Percentages take at most 2 decimals (3.33 is fine, 3.333 isn't).
+export const COMMISSION_TYPES = { percent: "Percentage of the sale price", fixed: "Fixed price (flat rate)" } as const;
+export type CommissionType = keyof typeof COMMISSION_TYPES;
+export const COMMISSION_SUGGESTIONS = [2, 3, 5, 7.5, 10] as const;
+/** Below this asking price (in the property's currency), commissions of 3% or less aren't accepted. */
+export const LOW_PRICE_LIMIT = 100_000;
+export const LOW_PRICE_MAX_REFUSED_PERCENT = 3;
+
+export function percentRefusedForPrice(percent: number, askingPrice: number) {
+  return askingPrice > 0 && askingPrice < LOW_PRICE_LIMIT && percent <= LOW_PRICE_MAX_REFUSED_PERCENT;
+}
+
+export const hasAtMostTwoDecimals = (n: number) => Math.abs(n * 100 - Math.round(n * 100)) < 1e-6;
+
+/** "5%" or "2,500 USD flat". */
+export function formatCommission(
+  s: { commissionType?: string | null; commissionPercent?: string | number | null; commissionAmount?: string | number | null },
+  currency: string
+) {
+  return s.commissionType === "fixed"
+    ? `${formatPrice(s.commissionAmount ?? 0, currency)} flat`
+    : `${Number(s.commissionPercent)}%`;
+}
+
+/** What Adamson Geomatics earns if the property sells at the asking price. */
+export function commissionShare(
+  s: { commissionType?: string | null; commissionPercent?: string | number | null; commissionAmount?: string | number | null },
+  askingPrice: string | number
+) {
+  return s.commissionType === "fixed" ? Number(s.commissionAmount) : (Number(askingPrice) * Number(s.commissionPercent)) / 100;
+}
+
 export const STATUSES = ["pending", "approved", "rejected"] as const;
 export type ReviewStatus = (typeof STATUSES)[number];
 
@@ -157,31 +204,86 @@ const coordinate = (min: number, max: number) =>
     z.number().min(min).max(max).nullable()
   );
 
-export const submissionSchema = z.object({
-  title: publicText("Title", 5, 160),
-  category: z.enum(keys(SUBMISSION_CATEGORIES)),
-  commodities: z.array(z.enum(commodityKeys)).max(8).default([]),
-  location: publicText("Location", 2, 200),
-  country: z.string().trim().min(2, "Country is required").max(100),
-  latitude: coordinate(-90, 90),
-  longitude: coordinate(-180, 180),
-  claimNumbers: optionalText(500),
-  area: optionalText(100),
-  description: publicText("Description", 40, 8000),
-  askingPrice: z.preprocess((v) => Number(v), z.number().positive("Asking price must be more than 0").max(1e12)),
-  currency: z.enum(CURRENCIES),
-  commissionPercent: z.preprocess(
-    (v) => Number(v),
+/** An optional amount: "" or missing = null; otherwise a positive number with at most 2 decimals. */
+const optionalAmount = (label: string, max: number, maxMessage = `${label} is too large`) =>
+  z.preprocess(
+    (v) => (v === "" || v === null || v === undefined ? null : typeof v === "string" ? Number(v.trim()) : v),
     z
-      .number({ message: "Commission is required" })
-      .gt(0, "Commission must be more than 0%")
-      .max(100, "Commission can't be more than 100%")
-  ),
-  photoLinks: optionalText(2000),
-  documentLinks: optionalText(2000),
-  photoIds: fileIds(MAX_PHOTOS, "photos"),
-  documentIds: fileIds(MAX_DOCUMENTS, "documents"),
-});
+      .number({ message: `${label} must be a number` })
+      .gt(0, `${label} must be more than 0`)
+      .max(max, maxMessage)
+      .refine(hasAtMostTwoDecimals, "Use at most 2 decimals (e.g. 3.33)")
+      .nullable()
+  );
+
+export const submissionSchema = z
+  .object({
+    title: publicText("Title", 5, 160),
+    category: z.enum(keys(SUBMISSION_CATEGORIES)),
+    commodities: z.array(z.enum(commodityKeys)).max(8).default([]),
+    // Commodities not in the list ("Other" box); shown on the listing, so no contact details.
+    otherCommodities: z
+      .string()
+      .trim()
+      .max(200, "Other commodities is too long (max 200 characters)")
+      .optional()
+      .transform((v) => (v ? v : null))
+      .refine((v) => !v || !findContactDetails(v), "Other commodities can't contain contact details or links"),
+    location: publicText("Location", 2, 200),
+    country: z.string().trim().min(2, "Country is required").max(100),
+    latitude: coordinate(-90, 90),
+    longitude: coordinate(-180, 180),
+    claimNumbers: optionalText(500),
+    area: optionalText(100),
+    description: publicText("Description", 40, 8000),
+    askingPrice: z.preprocess((v) => Number(v), z.number().positive("Asking price must be more than 0").max(1e12)),
+    currency: z.enum(CURRENCIES),
+    commissionType: z.enum(keys(COMMISSION_TYPES)).default("percent"),
+    commissionPercent: optionalAmount("Commission", 100, "Commission can't be more than 100%"),
+    commissionAmount: optionalAmount("Commission amount", 1e12),
+    photoLinks: optionalText(2000),
+    documentLinks: optionalText(2000),
+    photoIds: fileIds(MAX_PHOTOS, "photos"),
+    documentIds: fileIds(MAX_DOCUMENTS, "documents"),
+  })
+  // Cross-field commission rules. `when: () => true` runs them even if another field has an error, so the
+  // form shows every problem at once; each check guards its own inputs.
+  .refine((d) => d.commissionType !== "percent" || typeof d.commissionPercent === "number", {
+    path: ["commissionPercent"],
+    message: "Choose a commission or type one in",
+    when: () => true,
+  })
+  .refine(
+    (d) =>
+      d.commissionType !== "percent" ||
+      typeof d.commissionPercent !== "number" ||
+      typeof d.askingPrice !== "number" ||
+      !percentRefusedForPrice(d.commissionPercent, d.askingPrice),
+    {
+      path: ["commissionPercent"],
+      message: `For asking prices under ${LOW_PRICE_LIMIT.toLocaleString("en-US")}, the commission must be more than ${LOW_PRICE_MAX_REFUSED_PERCENT}%`,
+      when: () => true,
+    }
+  )
+  .refine((d) => d.commissionType !== "fixed" || typeof d.commissionAmount === "number", {
+    path: ["commissionAmount"],
+    message: "Enter the commission amount",
+    when: () => true,
+  })
+  .refine(
+    (d) =>
+      d.commissionType !== "fixed" ||
+      typeof d.commissionAmount !== "number" ||
+      typeof d.askingPrice !== "number" ||
+      d.commissionAmount < d.askingPrice,
+    { path: ["commissionAmount"], message: "The commission must be less than the asking price", when: () => true }
+  )
+  // Keep only the value that matches the type (the table's CHECK requires it).
+  .transform((d) => ({
+    ...d,
+    commissionPercent: d.commissionType === "percent" ? d.commissionPercent : null,
+    commissionAmount: d.commissionType === "fixed" ? d.commissionAmount : null,
+  }));
 export type SubmissionInput = z.input<typeof submissionSchema>;
 
 export function formatPrice(amount: number | string, currency: string) {
