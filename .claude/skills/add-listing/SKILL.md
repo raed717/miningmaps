@@ -47,9 +47,7 @@ WHERE lower(email) = lower('x@y.com') OR name ILIKE '%Jenkins%';
 
 Look up official records instead of repeating the seller's figures unchecked:
 
-- **BC tenures:** the DataBC WFS, `https://openmaps.gov.bc.ca/geo/pub/wfs`.
-  - Layer `pub:WHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW`, filtered on `TENURE_NUMBER_ID`.
-  - Mining divisions: layer `MTA_MINING_DIVISION_SVW`.
+- **BC tenures:** check every number on Mineral Titles Online (MTO) and the DataBC WFS: status (a seller's number can be cancelled), registered owner, good-to date, and older legacy claims overlapping a cell claim (they take priority, so measure and disclose the overlap). How, with URLs, layer names and the overlap calculation: [references/bc-claims.md](references/bc-claims.md).
 - **US claims:** the BLM MLRS case page.
 - **Mineral occurrences:** MINFILE.
 
@@ -63,7 +61,8 @@ Every image must be on our Cloudinary account (`res.cloudinary.com/dfytfu2jq`). 
 
 - **Images already on our Cloudinary:** if the user gives a console folder link, read the asset list in Chrome and build the delivery URLs.
 - **Images on a seller's or broker's website:** copy them into Cloudinary under neutral names. Don't link to the seller's site: the image URL would lead buyers straight to the seller.
-- **No images at all:** ask the user. A listing without a photo looks broken on the cards.
+- **No images at all:** for a claim, make maps: screenshots of the claim on the MTO map and Google Earth satellite views with the registry outline, cropped, labelled and credited ([references/bc-claims.md](references/bc-claims.md), sections 3 and 4). Otherwise ask the user. A listing without a picture looks broken on the cards.
+- **Uploading files you made:** a signed upload to the Cloudinary API works (SHA-1 over the sorted parameters plus `CLOUDINARY_API_SECRET` from `apps/web/.env.local`, `asset_folder=MiningMaps/projects`). Never print the secret.
 
 [references/images.md](references/images.md) covers reading the console and uploading.
 
