@@ -119,6 +119,13 @@ export const projectsTranslations: Record<Locale, ProjectsPageTranslation> = {
         "Explore our extended database of {count} mineral projects and claim tenures across BC.",
       buttonText: "More Projects",
     },
+    privateListings: {
+      badge: "PRIVATE LISTINGS",
+      heading: "Not everything we sell is listed here",
+      description:
+        "We also handle private, off-market listings that are not shown on this site. Tell us which commodities and jurisdictions interest you and we will send you what matches.",
+      buttonText: "Contact Us",
+    },
     noResults: {
       heading: "No Records Found",
       noMatch: 'No active projects match "{query}" in the main portfolio.',
@@ -250,6 +257,13 @@ export const projectsTranslations: Record<Locale, ProjectsPageTranslation> = {
         "Explore nuestra base de datos ampliada de {count} proyectos y títulos mineros en Columbia Británica.",
       buttonText: "Más Proyectos",
     },
+    privateListings: {
+      badge: "LISTADOS PRIVADOS",
+      heading: "No todo lo que vendemos aparece aquí",
+      description:
+        "También gestionamos listados privados, fuera del mercado, que no se muestran en este sitio. Díganos qué minerales y jurisdicciones le interesan y le enviaremos lo que coincida.",
+      buttonText: "Contáctenos",
+    },
     noResults: {
       heading: "No se encontraron registros",
       noMatch: 'Ningún proyecto activo coincide con "{query}" en el portafolio principal.',
@@ -380,6 +394,13 @@ export const projectsTranslations: Record<Locale, ProjectsPageTranslation> = {
       description:
         "Découvrez notre base de données étendue de {count} projets et titres miniers en Colombie-Britannique.",
       buttonText: "Autres Projets",
+    },
+    privateListings: {
+      badge: "ANNONCES PRIVÉES",
+      heading: "Tout ce que nous vendons n'est pas affiché ici",
+      description:
+        "Nous traitons aussi des annonces privées, hors marché, qui ne figurent pas sur ce site. Indiquez-nous les substances et les juridictions qui vous intéressent et nous vous enverrons ce qui correspond.",
+      buttonText: "Nous contacter",
     },
     noResults: {
       heading: "Aucun dossier trouvé",

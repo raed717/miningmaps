@@ -11,6 +11,7 @@ import {
   Target,
   FolderKanban,
   Download,
+  LockKeyhole,
   SlidersHorizontal,
 } from "lucide-react";
 import { inter, mono } from "@/lib/fonts";
@@ -705,6 +706,31 @@ export default function ProjectsPage({ showOnlyForSale = false, locale: propLoca
                 </Link>
               </div>
             )}
+
+            {/* Private, off-market listings (Chris, 2026-12-16): shown whether or not the filters match anything. */}
+            <div className="mb-14 mt-6 flex flex-col items-center justify-between gap-6 border border-dashed border-primary/40 bg-primary/5 p-6 md:flex-row md:p-8">
+              <div>
+                <div
+                  className={`flex items-center gap-2 text-[10px] font-bold tracking-[0.2em] text-primary ${mono.className}`}
+                >
+                  <LockKeyhole className="h-3.5 w-3.5" />
+                  {t.privateListings.badge}
+                </div>
+                <h4 className="mt-1 text-lg font-extrabold uppercase tracking-tight text-white md:text-xl">
+                  {t.privateListings.heading}
+                </h4>
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                  {t.privateListings.description}
+                </p>
+              </div>
+              <Link
+                href={getLocalizedPath("/contact", locale)}
+                className={`group inline-flex shrink-0 items-center gap-3 border border-primary px-6 py-3.5 text-xs font-bold uppercase tracking-widest text-primary transition-all hover:bg-primary hover:text-black ${mono.className}`}
+              >
+                <span>{t.privateListings.buttonText}</span>
+                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+            </div>
 
             {filteredProjects.length === 0 && (
               <div className="flex w-full flex-col items-center justify-center border border-border bg-card/60 p-8 py-20 text-center backdrop-blur-sm md:p-12 md:py-28">

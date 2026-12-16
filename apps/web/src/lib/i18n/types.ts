@@ -642,6 +642,12 @@ export interface ProjectsPageTranslation {
     description: string;
     buttonText: string;
   };
+  privateListings: {
+    badge: string;
+    heading: string;
+    description: string;
+    buttonText: string;
+  };
   noResults: {
     heading: string;
     noMatch: string;
