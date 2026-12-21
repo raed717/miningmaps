@@ -1,8 +1,8 @@
 import { getProjectSitemapEntries } from "@/lib/projectsRepo";
 
 // Project URLs come from Neon, so projects added after a deploy are listed within 5 minutes
-// (same window as the pages). Static pages stay in next-sitemap's sitemap-0.xml; both are listed in /sitemap.xml.
-export const revalidate = 300;
+// (and right away after POST /api/revalidate). Static pages stay in next-sitemap's sitemap-0.xml; both are listed in /sitemap.xml.
+export const revalidate = 3600;
 
 const siteUrl = "https://www.miningpropertymaps.com";
 

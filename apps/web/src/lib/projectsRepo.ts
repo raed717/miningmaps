@@ -1,6 +1,16 @@
 // Server-only: reads projects from Neon. Never import this from a "use client" file.
+//
+// Neon bills data transfer, and every page used to download the whole table (all sections and translations,
+// ~1.3 MB) even to show one project or to answer a 404: 27.5 GB in Dec 2026 and a blocked database. So:
+// - a project page reads only its own row (getStoredProject);
+// - lists, map and home read summaries without sections, with only that language's translations;
+// - "does this project exist" reads only the ids;
+// - every read goes through unstable_cache (shared across requests, builds and the three languages), tagged
+//   PROJECTS_CACHE_TAG and cleared by revalidateProjectPages() whenever projects change.
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { neon } from "@neondatabase/serverless";
+import { DB_CACHE_SECONDS, PROJECTS_CACHE_TAG } from "@/lib/cacheTags";
 import type { Project, ProjectSection, ProjectSummary, QuickFact } from "@/lib/projectTypes";
 import type { Locale } from "@/lib/i18n/types";
 import { toProjectCategory } from "@/lib/projectCategories";
@@ -126,15 +136,6 @@ function localizeProject({ translations, ...project }: StoredProject, locale: Lo
   };
 }
 
-export function toSummary({ sections, ...rest }: Project): ProjectSummary {
-  for (const section of sections) {
-    if ("image" in section && typeof section.image === "string" && section.image) {
-      return { ...rest, previewImage: section.image };
-    }
-  }
-  return { ...rest, previewImage: rest.image };
-}
-
 const MAX_ATTEMPTS = 3;
 
 /**
@@ -164,23 +165,73 @@ function getSql() {
   return neon(databaseUrl);
 }
 
-/** All projects in display order, with every language. Cached per request (generateMetadata + page share it). */
-const getStoredProjects = cache(async (): Promise<StoredProject[]> => {
-  const sql = getSql();
-  const rows = (await withRetry(
-    () => sql`
-      SELECT id, type, category, title, summary, region, image, latitude, longitude, is_for_sale,
-             date, author, contact_email, parent_project_id, tags, sub_project_ids,
-             quick_facts, sections, translations,
-             -- Read through to_jsonb so the query also works before migration 039 adds the
-             -- column (null -> no commodities), whichever of deploy and migration happens first.
-             to_jsonb(p) -> 'commodities' AS commodities
-      FROM projects p
-      ORDER BY sort_order NULLS LAST, created_at, id
-    `,
-  )) as ProjectRow[];
-  return rows.map(rowToProject);
-});
+/** One project with every language, or null. Shared across requests until the projects cache is cleared. */
+const getStoredProject = cache(
+  unstable_cache(
+    async (id: string): Promise<StoredProject | null> => {
+      const sql = getSql();
+      const rows = (await withRetry(
+        () => sql`
+          SELECT id, type, category, title, summary, region, image, latitude, longitude, is_for_sale,
+                 date, author, contact_email, parent_project_id, tags, sub_project_ids,
+                 quick_facts, sections, translations,
+                 -- Read through to_jsonb so the query also works before migration 039 adds the column.
+                 to_jsonb(p) -> 'commodities' AS commodities
+          FROM projects p
+          WHERE id = ${id}
+        `,
+      )) as ProjectRow[];
+      return rows[0] ? rowToProject(rows[0]) : null;
+    },
+    ["project-by-id-v1"],
+    { tags: [PROJECTS_CACHE_TAG], revalidate: DB_CACHE_SECONDS },
+  ),
+);
+
+/** Every project id in display order (404 checks and static params). */
+const getProjectIds = cache(
+  unstable_cache(
+    async (): Promise<string[]> => {
+      const sql = getSql();
+      const rows = await withRetry(() => sql`SELECT id FROM projects ORDER BY sort_order NULLS LAST, created_at, id`);
+      return rows.map((r) => r.id as string);
+    },
+    ["project-ids-v1"],
+    { tags: [PROJECTS_CACHE_TAG], revalidate: DB_CACHE_SECONDS },
+  ),
+);
+
+type SummaryRow = Omit<ProjectRow, "sections"> & { preview_image: string | null };
+
+/**
+ * List/map/home data in one language: no sections (only the first section image, as preview_image) and only
+ * that language's translations, without their sections.
+ */
+const getSummaryRows = cache(
+  unstable_cache(
+    async (locale: Locale): Promise<SummaryRow[]> => {
+      const sql = getSql();
+      return (await withRetry(
+        () => sql`
+          SELECT id, type, category, title, summary, region, image, latitude, longitude, is_for_sale,
+                 date, author, contact_email, parent_project_id, tags, sub_project_ids, quick_facts,
+                 to_jsonb(p) -> 'commodities' AS commodities,
+                 CASE WHEN jsonb_typeof(translations -> ${locale}) = 'object'
+                      THEN jsonb_build_object(${locale}::text, (translations -> ${locale}) - 'sections') END AS translations,
+                 (SELECT s ->> 'image'
+                    FROM jsonb_array_elements(CASE WHEN jsonb_typeof(sections) = 'array' THEN sections ELSE '[]'::jsonb END)
+                         WITH ORDINALITY AS t(s, n)
+                   WHERE jsonb_typeof(s) = 'object' AND coalesce(s ->> 'image', '') <> ''
+                   ORDER BY n LIMIT 1) AS preview_image
+          FROM projects p
+          ORDER BY sort_order NULLS LAST, created_at, id
+        `,
+      )) as SummaryRow[];
+    },
+    ["project-summaries-v1"],
+    { tags: [PROJECTS_CACHE_TAG], revalidate: DB_CACHE_SECONDS },
+  ),
+);
 
 /** Lightweight id + last-modified list for the projects sitemap. */
 export async function getProjectSitemapEntries(): Promise<{ id: string; updatedAt: Date }[]> {
@@ -191,16 +242,25 @@ export async function getProjectSitemapEntries(): Promise<{ id: string; updatedA
   return rows.map((r) => ({ id: r.id as string, updatedAt: new Date(r.updated_at as string) }));
 }
 
-/** All projects in display order, in the given language (English where untranslated). */
-export async function getProjects(locale: Locale = "en"): Promise<Project[]> {
-  return (await getStoredProjects()).map((p) => localizeProject(p, locale));
+/** Every project id in display order. */
+export async function getAllProjectIds(): Promise<string[]> {
+  return getProjectIds();
 }
 
+/** Whether a project with this id exists (reads only the cached id list). */
+export async function projectExists(id: string): Promise<boolean> {
+  return (await getProjectIds()).includes(id);
+}
+
+/** Project cards for lists, the map and the home page, in the given language (English where untranslated). */
 export async function getProjectSummaries(locale: Locale = "en"): Promise<ProjectSummary[]> {
-  return (await getProjects(locale)).map(toSummary);
+  return (await getSummaryRows(locale)).map((row) => {
+    const { sections: _sections, ...project } = localizeProject(rowToProject({ ...row, sections: [] }), locale);
+    return { ...project, previewImage: row.preview_image || project.image };
+  });
 }
 
 export async function getProject(id: string, locale: Locale = "en"): Promise<Project | undefined> {
-  const project = (await getStoredProjects()).find((p) => p.id === id);
-  return project && localizeProject(project, locale);
+  const project = await getStoredProject(id);
+  return project ? localizeProject(project, locale) : undefined;
 }

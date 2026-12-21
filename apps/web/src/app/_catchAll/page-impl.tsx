@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { mockPosts } from "@/lib/postData";
-import { getProject, getProjects, getProjectSummaries, toSummary } from "@/lib/projectsRepo";
+import { getAllProjectIds, getProject, getProjectSummaries, projectExists } from "@/lib/projectsRepo";
 import type { ProjectPageData } from "@/lib/projectTypes";
 import { parseLocaleFromPath } from "@/lib/i18n/navigation";
 import type { Locale } from "@/lib/i18n/types";
@@ -23,9 +23,11 @@ import ClientPage from "./client";
 //   fr/[[...slug]]/page.tsx    ->  /fr/...
 // Each calls forLocale() below; everything here works on the full path (["es", "projects", id]).
 //
-// Projects come from Neon. Pages are prerendered and regenerated in the background at most
-// every 5 minutes (`revalidate = 300`, declared in each route file because Next reads it
-// statically), so database edits (and new projects) go live without a redeploy.
+// Projects come from Neon. Pages are prerendered and refreshed on demand: POST /api/revalidate (dashboard,
+// admin approval, npm run revalidate) clears the cached DB reads and the pages. As a fallback they also
+// regenerate in the background at most once a day (`revalidate = 86400`, declared in each route file because
+// Next reads it statically); it was 5 minutes until Dec 2026, when crawler-triggered rebuilds used up Neon's
+// data-transfer quota.
 // Exception: a 404 cached for a project URL visited before its row existed is NOT refreshed by
 // this (Next 15.0 on Vercel); it stays until a deploy or POST /api/revalidate (api/revalidate/route.ts).
 
@@ -75,13 +77,13 @@ async function routeExists(slugArray: string[]): Promise<boolean> {
         id === "sample-maps")
     )
       return true;
-    if (section === "projects") return !!(await getProject(id));
+    if (section === "projects") return projectExists(id);
     if (section === "post" || section === "posts") return mockPosts.some((p) => p.id === id);
   }
   if (slugArray.length === 3) {
     const [lang, sec, projId] = slugArray;
     if ((lang === "es" || lang === "fr") && sec === "projects") {
-      return !!(await getProject(projId));
+      return projectExists(projId);
     }
   }
   return false;
@@ -104,7 +106,9 @@ async function getPageData(slugArray: string[]): Promise<ProjectPageData> {
     const project = await getProject(targetProjectId, locale);
     if (!project) return {};
     const relatedIds = new Set([project.parentProjectId, ...(project.subProjectIds ?? [])]);
-    const related = (await getProjects(locale)).filter((p) => relatedIds.has(p.id)).map(toSummary);
+    const related = relatedIds.size
+      ? (await getProjectSummaries(locale)).filter((p) => relatedIds.has(p.id))
+      : [];
     return { project, related };
   }
 
@@ -716,9 +720,9 @@ export async function generateMetadata({
 }
 
 export async function generateStaticParams() {
-  let projects: Awaited<ReturnType<typeof getProjects>> = [];
+  let projectIds: string[] = [];
   try {
-    projects = await getProjects();
+    projectIds = await getAllProjectIds();
   } catch (err) {
     console.warn("generateStaticParams: falling back to static routes only due to DB connection error", err);
   }
@@ -741,7 +745,7 @@ export async function generateStaticParams() {
     { slug: ["fr", "properties"] },
     { slug: ["es", "sample-maps"] },
     { slug: ["fr", "sample-maps"] },
-    ...projects.map((project) => ({ slug: ["projects", project.id] })),
+    ...projectIds.map((id) => ({ slug: ["projects", id] })),
     ...mockPosts.flatMap((post) => [
       { slug: ["post", post.id] },
       { slug: ["posts", post.id] },

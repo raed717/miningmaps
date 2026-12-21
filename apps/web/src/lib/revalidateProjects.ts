@@ -1,4 +1,5 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { PROJECTS_CACHE_TAG, SAMPLE_MAPS_CACHE_TAG } from "@/lib/cacheTags";
 
 const LOCALE_PREFIXES = ["", "/es", "/fr"];
 
@@ -8,6 +9,10 @@ const LOCALE_PREFIXES = ["", "/es", "/fr"];
  * Returns the project paths it purged.
  */
 export function revalidateProjectPages(ids: readonly string[] = []): string[] {
+  // The pages read Neon through unstable_cache (projectsRepo.ts, sampleMapsRepo.ts): clear that first, or the
+  // purged pages would be rebuilt from the old cached data.
+  revalidateTag(PROJECTS_CACHE_TAG);
+  revalidateTag(SAMPLE_MAPS_CACHE_TAG);
   const paths: string[] = [];
   for (const id of ids) {
     for (const prefix of LOCALE_PREFIXES) {

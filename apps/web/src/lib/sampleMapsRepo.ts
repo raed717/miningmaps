@@ -1,7 +1,9 @@
 // Server-only: reads the /sample-maps cards from the Neon `sample_maps` table
 // (migrations/017_sample_maps.sql). Never import this from a "use client" file.
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { neon } from "@neondatabase/serverless";
+import { DB_CACHE_SECONDS, SAMPLE_MAPS_CACHE_TAG } from "@/lib/cacheTags";
 import type { Locale } from "@/lib/i18n/types";
 import { cloudinaryImage, fileExtension, isPdfUrl } from "@/lib/cloudinary";
 import { isSampleMapType, type SampleMap } from "@/lib/sampleMapTypes";
@@ -68,7 +70,8 @@ function rowToSampleMap(row: SampleMapRow, locale: Locale): SampleMap | null {
   };
 }
 
-const getSampleMapRows = cache(async (): Promise<SampleMapRow[]> => {
+// Shared across requests (unstable_cache), cleared by revalidateProjectPages().
+const getSampleMapRows = cache(unstable_cache(async (): Promise<SampleMapRow[]> => {
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) throw new Error("DATABASE_URL is not set");
   try {
@@ -89,7 +92,7 @@ const getSampleMapRows = cache(async (): Promise<SampleMapRow[]> => {
     }
     throw err;
   }
-});
+}, ["sample-maps-v1"], { tags: [SAMPLE_MAPS_CACHE_TAG], revalidate: DB_CACHE_SECONDS }));
 
 /** Published sample maps in display order, in the given language (English where untranslated). */
 export async function getSampleMaps(locale: Locale = "en"): Promise<SampleMap[]> {
