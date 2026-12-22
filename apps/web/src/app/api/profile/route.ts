@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getRequestUser } from "@/lib/authServer";
 import { referralOptions, regionOptions } from "@/lib/profileOptions";
 import { isSubscribed, subscribeToNewsletter } from "@/lib/newsletter";
+import { captchaEnabled, checkCaptchaPass } from "@/lib/captcha";
 
 const schema = z.object({
   firstName: z.string().trim().min(1, "First name is required").max(100),
@@ -12,6 +13,8 @@ const schema = z.object({
   referralSource: z.enum(referralOptions).optional(),
   // Explicit opt-in from the sign-up checkbox (unchecked by default, per CASL).
   newsletter: z.boolean().optional(),
+  // From /api/captcha; required to create a profile or subscribe (see src/lib/captcha.ts).
+  captchaPass: z.string().max(200).optional(),
 });
 
 function getSql() {
@@ -77,9 +80,25 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { firstName, lastName, region, referralSource, newsletter } = parsed.data;
+  const { firstName, lastName, region, referralSource, newsletter, captchaPass } = parsed.data;
 
   try {
+    // Bots can create accounts by calling Neon Auth directly; without a CAPTCHA pass for this
+    // account's email they get no profile and no newsletter subscription. Editing an existing
+    // profile without the newsletter box needs no pass.
+    if (captchaEnabled()) {
+      const [existing] = await sql`SELECT 1 FROM user_profiles WHERE user_id = ${user.id}`;
+      if (!existing || newsletter) {
+        const email = await getAccountEmail(sql, user.id);
+        if (!email || !checkCaptchaPass(captchaPass, email)) {
+          return NextResponse.json(
+            { error: "The security check expired. Please reload the page and try again." },
+            { status: 403 }
+          );
+        }
+      }
+    }
+
     await sql`
       INSERT INTO user_profiles (user_id, first_name, last_name, region, referral_source)
       VALUES (${user.id}, ${firstName}, ${lastName}, ${region}, ${referralSource ?? null})

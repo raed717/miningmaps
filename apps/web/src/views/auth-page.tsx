@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogIn, UserPlus } from "lucide-react";
@@ -14,6 +14,7 @@ import { isAuthError } from "@neondatabase/auth";
 import { authClient, getAuthToken } from "@/lib/authClient";
 import { notifyAuthChanged } from "@/lib/useAuthSession";
 import { referralOptions, regionOptions } from "@/lib/profileOptions";
+import { TURNSTILE_SITE_KEY, TurnstileWidget, type TurnstileHandle } from "@/components/turnstile-widget";
 
 type Mode = "sign-in" | "sign-up";
 
@@ -22,6 +23,9 @@ export default function AuthPage({ mode }: { mode: Mode }) {
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const isSignUp = mode === "sign-up";
+  // Sign-up CAPTCHA (src/lib/captcha.ts); skipped when NEXT_PUBLIC_TURNSTILE_SITE_KEY isn't set.
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileHandle>(null);
 
   // Already signed in: go straight to the community page (the post-sign-in landing page).
   useEffect(() => {
@@ -56,6 +60,21 @@ export default function AuthPage({ mode }: { mode: Mode }) {
       const firstName = (form.get("firstName") as string).trim();
       const lastName = (form.get("lastName") as string).trim();
 
+      if (TURNSTILE_SITE_KEY && !captchaToken) {
+        return fail("Please complete the security check above the button.");
+      }
+
+      // Check the CAPTCHA before the account exists. Tokens are single-use, so get a new one next time.
+      const captchaRes = await fetch("/api/captcha", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: captchaToken ?? undefined, email }),
+      });
+      turnstileRef.current?.reset();
+      const captcha = await captchaRes.json().catch(() => ({}));
+      if (!captchaRes.ok) return fail(captcha.error || "The security check failed. Please try again.");
+      const captchaPass: string | null = captcha.pass ?? null;
+
       const { error } = await authClient.signUp.email({
         email,
         password,
@@ -78,6 +97,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
           region: form.get("region"),
           referralSource: form.get("referralSource") || undefined,
           newsletter: form.get("newsletter") === "on",
+          captchaPass: captchaPass ?? undefined,
         }),
       });
       if (!res.ok) {
@@ -195,6 +215,8 @@ export default function AuthPage({ mode }: { mode: Mode }) {
                 </span>
               </span>
             </label>
+
+            <TurnstileWidget ref={turnstileRef} action="sign-up" onToken={setCaptchaToken} />
           </>
         )}
 
