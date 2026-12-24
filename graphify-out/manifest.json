@@ -310,8 +310,8 @@
     "semantic_hash": ""
   },
   "apps/web/tsconfig.json": {
-    "mtime": 1797940354.875353,
-    "ast_hash": "e3149b2c5b773cc3f2a203ad52f8473f",
+    "mtime": 1797940507.6617534,
+    "ast_hash": "9ae05f272aac657eeac331114c1aabb0",
     "semantic_hash": ""
   },
   "opencode.json": {
@@ -380,8 +380,8 @@
     "semantic_hash": "cc595046ce71069c065e0d21ed9f8540"
   },
   "turbo.json": {
-    "mtime": 1797940274.5102594,
-    "ast_hash": "4c36eb93f99a32da884873013f9011b8",
+    "mtime": 1798112182.2160916,
+    "ast_hash": "bbf64fb2bb105cba66f35d2ef5ff877f",
     "semantic_hash": ""
   },
   "update_colors.cjs": {
@@ -395,8 +395,8 @@
     "semantic_hash": "ff5ccff88485658260173dff9f0fe74b"
   },
   "CLAUDE.md": {
-    "mtime": 1797940461.285988,
-    "ast_hash": "4c60dc10cf4701605c32a32200bf1de4",
+    "mtime": 1798112254.8189435,
+    "ast_hash": "73f84dfabc708275766e4bb180b0ea6f",
     "semantic_hash": ""
   },
   "DESIGN_SYSTEM.md": {
@@ -960,8 +960,8 @@
     "semantic_hash": ""
   },
   "apps/web/vercel.json": {
-    "mtime": 1790852921.036125,
-    "ast_hash": "7cdc880a59d2fc84a3b1d32bfa37f539",
+    "mtime": 1797940832.1244783,
+    "ast_hash": "c374f542a20d5d9f8607186a5c346ba5",
     "semantic_hash": ""
   },
   "apps/web/public/llms-full.txt": {
@@ -1620,8 +1620,8 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/holiday-offer-popup.tsx": {
-    "mtime": 1796897011.7579868,
-    "ast_hash": "b4d629619c2c512708df30c1c829ece6",
+    "mtime": 1798110457.9513044,
+    "ast_hash": "7c268caac4ab3160dc7de133a8212919",
     "semantic_hash": ""
   },
   "apps/web/src/lib/i18n/translations/promo.ts": {
@@ -1705,8 +1705,8 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/client-space/ui.tsx": {
-    "mtime": 1796828263.1250894,
-    "ast_hash": "d23053b0857b7e9783f677b94522053f",
+    "mtime": 1798110617.967165,
+    "ast_hash": "57bd89f57882ea14ce9232575690ce64",
     "semantic_hash": ""
   },
   "apps/web/src/components/document-request.tsx": {
@@ -1720,8 +1720,8 @@
     "semantic_hash": ""
   },
   "apps/web/src/lib/clientSpace.ts": {
-    "mtime": 1797075290.6994164,
-    "ast_hash": "b7abd8faacd94ac29931780eb2977883",
+    "mtime": 1798111488.5154626,
+    "ast_hash": "9201f7c1e526b3adecc0c1ab581f6d8a",
     "semantic_hash": ""
   },
   "apps/web/src/lib/revalidateProjects.ts": {
@@ -1745,8 +1745,8 @@
     "semantic_hash": ""
   },
   "apps/web/src/views/admin-page.tsx": {
-    "mtime": 1797075136.5672445,
-    "ast_hash": "3136f4fbbc17c8f13570c2092fb97610",
+    "mtime": 1798111740.275565,
+    "ast_hash": "26b713b974b56ab41250285e3d862f5d",
     "semantic_hash": ""
   },
   "apps/web/src/views/password-reset-page.tsx": {
@@ -1755,8 +1755,8 @@
     "semantic_hash": ""
   },
   "apps/web/src/views/provider-page.tsx": {
-    "mtime": 1797075221.9995985,
-    "ast_hash": "74816028305f39a7099cc62b564673c0",
+    "mtime": 1798112182.2073164,
+    "ast_hash": "b62af72983e4d988c4f88fe4d33ec1f8",
     "semantic_hash": ""
   },
   ".claude/skills/add-listing/SKILL.md": {
@@ -1987,6 +1987,36 @@
   "apps/web/src/lib/captcha.ts": {
     "mtime": 1797940232.5714605,
     "ast_hash": "5ff7b20676303b91edc2b0e7bc3ebac1",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/client-space/core-log.tsx": {
+    "mtime": 1798110617.9641752,
+    "ast_hash": "74907d338ef6a9c457bd057f0d2b175e",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/client-space/dashboard-shell.tsx": {
+    "mtime": 1798110617.9631662,
+    "ast_hash": "63edd9134a2c67c65269b2b3b41e6195",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/client-space/photo-links.tsx": {
+    "mtime": 1798111788.6558905,
+    "ast_hash": "b52ef3afe1d940fc29eabae1dbebf293",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/api/countries/route.ts": {
+    "mtime": 1798112139.5797975,
+    "ast_hash": "94e6e350dbba93aac68cf4b726a16190",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/country-picker.tsx": {
+    "mtime": 1798112170.0671022,
+    "ast_hash": "7adfce8733503c1e6547818c335c26a0",
+    "semantic_hash": ""
+  },
+  "apps/web/src/lib/countries.ts": {
+    "mtime": 1798112139.4920583,
+    "ast_hash": "90c9e3ae250e22621c0605036acdcabb",
     "semantic_hash": ""
   }
 }

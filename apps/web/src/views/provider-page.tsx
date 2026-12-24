@@ -3,7 +3,21 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Briefcase, Clock, ExternalLink, Plus, Send, X } from "lucide-react";
+import {
+  ArrowRight,
+  Briefcase,
+  Clock,
+  ExternalLink,
+  FileStack,
+  Globe,
+  LayoutDashboard,
+  MessageSquare,
+  Plus,
+  Send,
+  ShieldCheck,
+  UserRound,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import Loader from "@/components/loader";
 import { Input } from "@/components/ui/input";
@@ -13,13 +27,20 @@ import {
   Field,
   Panel,
   PageShell,
-  SectionTitle,
   StatusBadge,
   btnPrimary,
   btnSecondary,
   fieldErrors,
   formatDate,
 } from "@/components/client-space/ui";
+import {
+  DashboardShell,
+  ViewHeader,
+  useDashboardParams,
+  type NavItem,
+  type ShellLink,
+} from "@/components/client-space/dashboard-shell";
+import { CoreLog } from "@/components/client-space/core-log";
 import {
   COMMISSION_SUGGESTIONS,
   COMMISSION_TYPES,
@@ -38,6 +59,7 @@ import {
   type ReviewStatus,
 } from "@/lib/clientSpace";
 import { FileUpload } from "@/components/client-space/file-upload";
+import { CountryPicker } from "@/components/country-picker";
 import { useUploads } from "@/lib/useUploads";
 import { COMMODITIES } from "@/lib/projectCommodities";
 import { mono } from "@/lib/fonts";
@@ -67,19 +89,47 @@ export default function ProviderPage() {
 
   const { role } = me.me;
   if (role === "client") return <ClientView me={me.me} onChange={me.reload} />;
-  return <ProviderView isAdmin={role === "admin"} />;
+  return <ProviderSpace isAdmin={role === "admin"} />;
+}
+
+function shellLinks(isAdmin: boolean): ShellLink[] {
+  return [
+    ...(isAdmin ? [{ href: "/admin", label: "Admin console", Icon: ShieldCheck }] : []),
+    { href: "/account", label: "Account", Icon: UserRound },
+    { href: "/projects", label: "View site", Icon: Globe },
+  ];
 }
 
 // ---------------------------------------------------------------- client: apply to become a provider
 
+const CLIENT_VIEWS = ["application"] as const;
+
 function ClientView({ me, onChange }: { me: Me; onChange: () => void }) {
   const request = me.providerRequest;
+  const params = useDashboardParams(CLIENT_VIEWS, "application");
   return (
-    <PageShell kicker="PROVIDER_APPLICATION" icon={<Briefcase className="h-4 w-4" />} title="Become a" accent="Provider">
+    <DashboardShell
+      space="Provider space"
+      roleLabel="Client"
+      nav={[{ view: "application", label: "Application", Icon: Briefcase }]}
+      active={params.view}
+      hrefFor={(v) => params.href(v)}
+      links={shellLinks(false)}
+    >
+      <ViewHeader
+        eyebrow="Provider application"
+        title={request?.status === "pending" ? "Application received" : "Become a provider"}
+        description={
+          request?.status === "pending"
+            ? undefined
+            : "Providers list their mineral claims, mines, gemstones or specimens on MiningMaps. Buyers contact us, not you directly, and each property you submit is reviewed before it goes live."
+        }
+      />
+      <div className="max-w-3xl">
       {request?.status === "pending" ? (
         <Panel>
           <div className="flex items-start gap-4">
-            <Clock className="mt-0.5 h-5 w-5 shrink-0 text-secondary" />
+            <Clock className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="text-sm font-bold uppercase tracking-widest text-white">Application received</span>
@@ -106,17 +156,11 @@ function ClientView({ me, onChange }: { me: Me; onChange: () => void }) {
               <p className="mt-3 text-sm text-muted-foreground">You can apply again below.</p>
             </Panel>
           )}
-          <Panel className="mb-6">
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Providers list their mineral claims, mines, gemstones or specimens on MiningMaps. Buyers contact us,
-              not you directly, and each property you submit is reviewed before it goes live. Tell us about yourself
-              and what you would like to list.
-            </p>
-          </Panel>
           <ApplicationForm onDone={onChange} />
         </>
       )}
-    </PageShell>
+      </div>
+    </DashboardShell>
   );
 }
 
@@ -183,7 +227,7 @@ function ApplicationForm({ onDone }: { onDone: () => void }) {
             <Input id="pr-company" name="company" autoComplete="organization" />
           </Field>
           <Field id="pr-country" label="Country *" error={errors.country}>
-            <Input id="pr-country" name="country" required autoComplete="country-name" />
+            <CountryPicker id="pr-country" name="country" invalid={!!errors.country} />
           </Field>
           <Field id="pr-phone" label="Phone / WhatsApp" error={errors.phone} hint="Only our team sees it.">
             <Input id="pr-phone" name="phone" type="tel" autoComplete="tel" />
@@ -242,86 +286,223 @@ type MySubmission = {
   projectId: string | null;
 };
 
-function ProviderView({ isAdmin }: { isAdmin: boolean }) {
+const PROVIDER_VIEWS = ["overview", "properties", "new"] as const;
+type ProviderViewKey = (typeof PROVIDER_VIEWS)[number];
+
+function ProviderSpace({ isAdmin }: { isAdmin: boolean }) {
+  const params = useDashboardParams(PROVIDER_VIEWS, "overview");
   const [items, setItems] = useState<MySubmission[] | null>(null);
-  const [showForm, setShowForm] = useState(false);
 
   const load = useCallback(() => {
     apiFetch<{ submissions: MySubmission[] }>("/api/submissions")
-      .then((r) => {
-        setItems(r.submissions);
-        if (!r.submissions.length) setShowForm(true);
-      })
+      .then((r) => setItems(r.submissions))
       .catch((e: Error) => toast.error(e.message));
   }, []);
   useEffect(load, [load]);
 
+  const nav: NavItem<ProviderViewKey>[] = [
+    { view: "overview", label: "Overview", Icon: LayoutDashboard },
+    { view: "properties", label: "My properties", Icon: FileStack },
+    { view: "new", label: "Submit a property", Icon: Plus },
+  ];
+
+  const submitButton = (
+    <Link href={params.href("new")} scroll={false} className={btnPrimary}>
+      <Plus className="h-4 w-4" /> Submit a property
+    </Link>
+  );
+
   return (
-    <PageShell kicker="PROVIDER_SPACE" icon={<Briefcase className="h-4 w-4" />} title="My" accent="Properties">
-      {isAdmin && (
-        <p className="mb-6 text-sm text-muted-foreground">
-          You&apos;re an admin: review applications and submissions on the{" "}
-          <Link href="/admin" className="text-primary underline underline-offset-4">
-            admin page
+    <DashboardShell
+      space="Provider space"
+      roleLabel={isAdmin ? "Admin" : "Provider"}
+      nav={nav}
+      active={params.view}
+      hrefFor={(v) => params.href(v)}
+      links={shellLinks(isAdmin)}
+    >
+      {params.view === "overview" && (
+        <>
+          <ViewHeader
+            eyebrow="Provider space"
+            title="Overview"
+            description="Where your properties stand. Each one is reviewed by our team before it goes live, and buyers contact us, not you."
+            actions={submitButton}
+          />
+          <ProviderOverview items={items} propertiesHref={params.href("properties")} newHref={params.href("new")} />
+        </>
+      )}
+
+      {params.view === "properties" && (
+        <>
+          <ViewHeader
+            eyebrow="Provider space"
+            title="My properties"
+            description="Everything you have submitted, newest first, with notes from our team."
+            actions={submitButton}
+          />
+          {items === null ? (
+            <Loading />
+          ) : items.length === 0 ? (
+            <EmptyInvite newHref={params.href("new")} />
+          ) : (
+            <PropertyList items={items} />
+          )}
+        </>
+      )}
+
+      {params.view === "new" && (
+        <>
+          <ViewHeader
+            eyebrow="Provider space"
+            title="Submit a property"
+            description="Fill in what you know; only the fields marked * are required. Our team reviews it before anything is published."
+          />
+          <div className="max-w-3xl">
+            <SubmissionForm
+              onCancel={() => params.set({ view: items?.length ? "properties" : "overview" })}
+              onDone={() => {
+                load();
+                params.set({ view: "properties" });
+              }}
+            />
+          </div>
+        </>
+      )}
+    </DashboardShell>
+  );
+}
+
+function Loading() {
+  return <p className={`text-[11px] uppercase tracking-[0.2em] text-muted-foreground ${mono.className}`}>Loading…</p>;
+}
+
+function EmptyInvite({ newHref }: { newHref: string }) {
+  return (
+    <div className="border border-dashed border-border px-6 py-12 text-center">
+      <p className="text-sm font-bold uppercase tracking-widest text-white">No properties yet</p>
+      <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+        Submit your first property: claims, a mine, a gemstone lot or specimens. You can add photos and documents.
+      </p>
+      <Link href={newHref} scroll={false} className={`${btnPrimary} mt-6`}>
+        <Plus className="h-4 w-4" /> Submit a property
+      </Link>
+    </div>
+  );
+}
+
+function ProviderOverview({
+  items,
+  propertiesHref,
+  newHref,
+}: {
+  items: MySubmission[] | null;
+  propertiesHref: string;
+  newHref: string;
+}) {
+  if (items === null) return <Loading />;
+  if (items.length === 0) return <EmptyInvite newHref={newHref} />;
+
+  const by = (s: ReviewStatus) => items.filter((i) => i.status === s).length;
+  const notes = items.filter((i) => i.reviewNote).slice(0, 3);
+
+  return (
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <Panel>
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <h2 className={`flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-white ${mono.className}`}>
+            <FileStack className="h-4 w-4 text-primary" /> Your properties
+          </h2>
+          <Link
+            href={propertiesHref}
+            scroll={false}
+            className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground hover:text-primary ${mono.className}`}
+          >
+            See all <ArrowRight className="h-3 w-3" />
           </Link>
-          .
-        </p>
-      )}
-
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <SectionTitle>Submitted properties</SectionTitle>
-        {!showForm && (
-          <button type="button" className={btnPrimary} onClick={() => setShowForm(true)}>
-            <Plus className="h-4 w-4" /> Submit a property
-          </button>
-        )}
-      </div>
-
-      {showForm && (
-        <SubmissionForm
-          onCancel={items?.length ? () => setShowForm(false) : undefined}
-          onDone={() => {
-            setShowForm(false);
-            load();
-          }}
-        />
-      )}
-
-      {items === null ? (
-        <p className="text-sm text-muted-foreground">Loading...</p>
-      ) : items.length === 0 ? (
-        !showForm && <p className="text-sm text-muted-foreground">No properties yet.</p>
-      ) : (
-        <div className="grid gap-px border border-border bg-border">
-          {items.map((s) => (
-            <div key={s.id} className="bg-background px-5 py-4 md:px-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-bold text-white">{s.title}</div>
-                  <div className={`mt-1 text-[11px] tracking-wider text-muted-foreground ${mono.className}`}>
-                    {s.location}, {s.country} · {formatPrice(s.askingPrice, s.currency)} ·{" "}
-                    {formatCommission(s, s.currency)} commission ·{" "}
-                    {(s.photoCount > 0 || s.documentCount > 0) && `${fileCounts(s.photoCount, s.documentCount)} · `}submitted {formatDate(s.createdAt)}
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <StatusBadge status={s.status} />
-                  {s.projectId && (
-                    <Link
-                      href={`/projects/${s.projectId}`}
-                      className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-primary"
-                    >
-                      View <ExternalLink className="h-3.5 w-3.5" />
-                    </Link>
-                  )}
-                </div>
-              </div>
-              {s.reviewNote && <p className="mt-3 text-sm text-muted-foreground">Note from our team: {s.reviewNote}</p>}
-            </div>
-          ))}
         </div>
-      )}
-    </PageShell>
+        <CoreLog
+          label="Your properties by status"
+          segments={[
+            { label: "Under review", value: by("pending"), tone: "primary" },
+            { label: "Live", value: by("approved"), tone: "secondary" },
+            { label: "Not approved", value: by("rejected"), tone: "danger" },
+          ]}
+        />
+        <ul className="mt-6 divide-y divide-border border-y border-border">
+          {items.slice(0, 5).map((s) => (
+            <li key={s.id} className="flex items-center justify-between gap-3 py-2.5">
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-bold text-white">{s.title}</span>
+                <span className={`block truncate text-[10px] uppercase tracking-[0.14em] text-muted-foreground ${mono.className}`}>
+                  {formatPrice(s.askingPrice, s.currency)} · sent {formatDate(s.createdAt)}
+                </span>
+              </span>
+              <span className="flex shrink-0 items-center gap-3">
+                {s.projectId && (
+                  <Link href={`/projects/${s.projectId}`} className="text-primary" aria-label={`View ${s.title} on the site`}>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </Link>
+                )}
+                <StatusBadge status={s.status} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Panel>
+
+      <Panel>
+        <h2 className={`mb-5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-white ${mono.className}`}>
+          <MessageSquare className="h-4 w-4 text-primary" /> Notes from our team
+        </h2>
+        {notes.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No notes yet. When our team reviews a property, any note for you shows up here.</p>
+        ) : (
+          <ul className="space-y-4">
+            {notes.map((s) => (
+              <li key={s.id} className="border-l-2 border-primary/60 pl-4">
+                <div className={`text-[10px] uppercase tracking-[0.16em] text-muted-foreground ${mono.className}`}>{s.title}</div>
+                <p className="mt-1 text-sm leading-relaxed text-white/90">{s.reviewNote}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+    </div>
+  );
+}
+
+function PropertyList({ items }: { items: MySubmission[] }) {
+  return (
+    <div className="grid gap-px border border-border bg-border">
+      {items.map((s) => (
+        <div key={s.id} className="bg-background px-5 py-4 md:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="truncate text-sm font-bold text-white">{s.title}</div>
+              <div className={`mt-1 text-[11px] tracking-wider text-muted-foreground ${mono.className}`}>
+                {s.location}, {s.country} · {formatPrice(s.askingPrice, s.currency)} · {formatCommission(s, s.currency)} commission ·{" "}
+                {(s.photoCount > 0 || s.documentCount > 0) && `${fileCounts(s.photoCount, s.documentCount)} · `}submitted {formatDate(s.createdAt)}
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <StatusBadge status={s.status} />
+              {s.projectId && (
+                <Link
+                  href={`/projects/${s.projectId}`}
+                  className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-primary"
+                >
+                  View <ExternalLink className="h-3.5 w-3.5" />
+                </Link>
+              )}
+            </div>
+          </div>
+          {s.reviewNote && (
+            <p className="mt-3 border-l-2 border-primary/60 pl-3 text-sm text-muted-foreground">Note from our team: {s.reviewNote}</p>
+          )}
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -403,9 +584,9 @@ function SubmissionForm({ onDone, onCancel }: { onDone: () => void; onCancel?: (
   }
 
   return (
-    <Panel className="mb-8">
+    <Panel>
       <div className="mb-6 flex items-start justify-between gap-4">
-        <SectionTitle>New property</SectionTitle>
+        <h2 className={`text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground ${mono.className}`}>New property</h2>
         {onCancel && (
           <button type="button" onClick={cancel} className="text-muted-foreground hover:text-white" aria-label="Close">
             <X className="h-4 w-4" />
@@ -475,7 +656,7 @@ function SubmissionForm({ onDone, onCancel }: { onDone: () => void; onCancel?: (
             <Input id="sb-location" name="location" required />
           </Field>
           <Field id="sb-country" label="Country *" error={errors.country}>
-            <Input id="sb-country" name="country" required />
+            <CountryPicker id="sb-country" name="country" invalid={!!errors.country} />
           </Field>
           <Field id="sb-lat" label="Latitude" hint="Decimal degrees, e.g. 40.97" error={errors.latitude}>
             <Input id="sb-lat" name="latitude" inputMode="decimal" />

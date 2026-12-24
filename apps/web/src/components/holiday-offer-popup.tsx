@@ -40,6 +40,8 @@ const HIDDEN_ON = [
   "/account",
   "/dashboard",
   "/community",
+  "/provider",
+  "/admin",
 ];
 
 export function HolidayOfferPopup() {

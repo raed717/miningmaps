@@ -28,7 +28,7 @@ export type ListingType = keyof typeof LISTING_TYPES;
 
 /** What a provider can submit (projects.category, minus map_portfolio, which is our own work). */
 export const SUBMISSION_CATEGORIES = {
-  mineral_property: "Mineral property (claims, prospect, mine)",
+  mineral_property: "Mines with Mineral Resources",
   gemstone: "Gemstones",
   mineral_specimen: "Mineral specimens",
   fossil: "Fossils",

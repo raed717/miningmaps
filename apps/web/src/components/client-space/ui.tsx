@@ -60,9 +60,10 @@ export function SectionTitle({ children }: { children: ReactNode }) {
   );
 }
 
+// Waiting = hazard orange (needs attention), approved = terminal green (success), as in DESIGN_SYSTEM.md.
 const STATUS_STYLE: Record<ReviewStatus, string> = {
-  pending: "border-secondary/50 bg-secondary/10 text-secondary",
-  approved: "border-emerald-500/50 bg-emerald-500/10 text-emerald-300",
+  pending: "border-primary/50 bg-primary/10 text-primary",
+  approved: "border-secondary/50 bg-secondary/10 text-secondary",
   rejected: "border-red-500/50 bg-red-500/10 text-red-300",
 };
 const STATUS_LABEL: Record<ReviewStatus, string> = {
@@ -74,7 +75,7 @@ const STATUS_LABEL: Record<ReviewStatus, string> = {
 export function StatusBadge({ status }: { status: ReviewStatus }) {
   return (
     <span
-      className={`inline-flex items-center border px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] ${STATUS_STYLE[status]} ${mono.className}`}
+      className={`inline-flex shrink-0 items-center whitespace-nowrap border px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] ${STATUS_STYLE[status]} ${mono.className}`}
     >
       {STATUS_LABEL[status]}
     </span>
@@ -108,6 +109,12 @@ export function Field({
 export function formatDate(value: string | null | undefined) {
   if (!value) return "—";
   return new Date(value).toLocaleDateString("en-CA", { year: "numeric", month: "short", day: "numeric" });
+}
+
+/** "today", "1 day", "12 days": how long something has been waiting. */
+export function waitingFor(value: string) {
+  const days = Math.floor((Date.now() - new Date(value).getTime()) / 86_400_000);
+  return days <= 0 ? "today" : days === 1 ? "1 day" : `${days} days`;
 }
 
 /** Field errors from an API 400 ({ details: { field: [msg] } }) as { field: msg }. */
